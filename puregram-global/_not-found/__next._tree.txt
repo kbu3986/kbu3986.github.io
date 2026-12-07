@@ -1,4 +1,4 @@
-:HL["/puregram-global/_next/static/chunks/402hu5tn-ihnd.css","style"]
+:HL["/puregram-global/_next/static/chunks/0m49q5q-n0eqc.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"mEmnbNDW-a01WZwnFH3x9","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"D7AhJEeSKdhdxE7SAznk4","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
