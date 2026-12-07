@@ -187,65 +187,8 @@ $ExtraMeta  <meta http-equiv="refresh" content="0; url=$RedirectTarget" />
 function Assert-DistAudit {
     param([string]$DistPath)
 
-    $auditTargets = New-Object System.Collections.Generic.List[string]
-    # Root hub files (non-recursive)
-    foreach ($f in (Get-ChildItem -Path $DistPath -File -ErrorAction SilentlyContinue)) {
-        if ($f.Extension -match '^\.(html|js|txt|xml|json)$') { $auditTargets.Add($f.FullName) }
-    }
-    # Managed sub-apps (HTML + root metadata + current text assets; skip huge immutable _next/static media/chunks except .html/.json)
-    foreach ($sub in @("wattcheck-global", "worthmove-global", "puregram-global")) {
-        $subDir = Join-Path $DistPath $sub
-        if (-not (Test-Path $subDir)) { continue }
-        foreach ($f in (Get-ChildItem -Path $subDir -Recurse -File -ErrorAction SilentlyContinue)) {
-            if ($f.Extension -match '^\.(html|txt|xml|json)$') {
-                $auditTargets.Add($f.FullName)
-            }
-        }
-    }
-
-    $rxOpts = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::Compiled
-    $checks = @(
-        @{ Name = "Forbidden iHerb reference";       Regex = [regex]::new('iherb|아이허브', $rxOpts) },
-        @{ Name = "Internal AdSense developer text"; Regex = [regex]::new('Configure NEXT_PUBLIC|NEXT_PUBLIC_ADSENSE_ID\s*연동\s*준비\s*완료|AdSense Ready', $rxOpts) },
-        @{ Name = "Non-10-digit data-ad-slot";       Regex = [regex]::new('data-ad-slot="([^"]*)"', $rxOpts); SlotCheck = $true },
-        @{ Name = "Local Windows path leakage";      Regex = [regex]::new('C:\\Users\\|C:/Users/', $rxOpts) }
-    )
-
-    $hitMap = @{}
-    foreach ($c in $checks) { $hitMap[$c.Name] = New-Object System.Collections.Generic.List[string] }
-
-    foreach ($fullPath in $auditTargets) {
-        $text = [System.IO.File]::ReadAllText($fullPath, [System.Text.Encoding]::UTF8)
-        $rel = $fullPath.Replace($DistPath + '\', '')
-        foreach ($c in $checks) {
-            if ($c.SlotCheck) {
-                if ($text.IndexOf('data-ad-slot=', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
-                    foreach ($m in $c.Regex.Matches($text)) {
-                        if ($m.Groups[1].Value -notmatch '^\d{10}$') {
-                            $hitMap[$c.Name].Add("$rel (slot=$($m.Groups[1].Value))")
-                            break
-                        }
-                    }
-                }
-            } elseif ($c.Regex.IsMatch($text)) {
-                $hitMap[$c.Name].Add($rel)
-            }
-        }
-    }
-
-    $violations = @()
-    foreach ($c in $checks) {
-        $hits = $hitMap[$c.Name]
-        if ($hits.Count -gt 0) {
-            $sample = $hits | Select-Object -First 5
-            $violations += "$($c.Name) ($($hits.Count) file(s): $($sample -join ', '))"
-        }
-    }
-
-    if ($violations.Count -gt 0) {
-        throw "Pre-push dist/ audit FAILED:`n - $($violations -join "`n - ")"
-    }
-    Write-Host "  dist/ artifact audit passed ($($auditTargets.Count) files verified: 0 iHerb, 0 dev text, 0 invalid ad-slots, 0 local paths)." -ForegroundColor Green
+    $auditScript = Join-Path $PSScriptRoot "audit-dist.mjs"
+    Invoke-NativeChecked -Command { node $auditScript $DistPath } -ErrorMessage "Pre-push dist/ audit failed"
 }
 
 $RootEnvMap = Read-LocalEnvMap -DirPath $RootDir
@@ -442,29 +385,6 @@ try {
     # 3. Fail-closed verification of root ownership files, sub-app entrypoints & pre-push artifact audit
     Write-Host "[3/5] Verifying unified dist/ integrity & running pre-push audit..." -ForegroundColor Yellow
     New-Item -ItemType File -Force -Path (Join-Path $DistDir ".nojekyll") | Out-Null
-    $NestedGit = Get-ChildItem -Path $DistDir -Recurse -Force | Where-Object { $_.Name -eq ".git" }
-    if ($NestedGit) {
-        throw "Found nested .git path inside dist/: $($NestedGit[0].FullName)"
-    }
-
-    $RequiredArtifacts = @(
-        ".nojekyll",
-        "ads.txt",
-        "8f4a7c2e9b1d4063a5e8f2c7b9d1046e.txt",
-        "robots.txt",
-        "sitemap.xml",
-        "sitemap-index.xml",
-        "index.html",
-        "wattcheck-global\index.html",
-        "worthmove-global\index.html",
-        "puregram-global\index.html"
-    )
-    foreach ($req in $RequiredArtifacts) {
-        if (-not (Test-Path (Join-Path $DistDir $req))) {
-            throw "Required deployment artifact missing in dist/: $req"
-        }
-    }
-
     Assert-DistAudit -DistPath $DistDir
 
     if ($DryRun) {
