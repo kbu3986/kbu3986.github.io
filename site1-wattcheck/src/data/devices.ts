@@ -204,7 +204,7 @@ export const DEVICES: DeviceSpec[] = [
     chargingProtocolEn: "25W USB-C PD 3.0 PPS",
     chargingProtocolKo: "25W USB-C PD 3.0 PPS 고속충전",
     travelTipEn:
-      "Matches compact 10,000 mAh built-in-cable power banks (~1.95 charges) that slip effortlessly into a small透明 zip-lock pouch.",
+      "Matches compact 10,000 mAh built-in-cable power banks (~1.95 charges) that slip effortlessly into a small clear zip-lock pouch.",
     travelTipKo:
       "일체형 케이블이 달린 10,000mAh 슬림 보조배터리(약 1.95회 완충)와 함께 투명 지퍼백에 넣으면 기내 휴대가 매우 간편합니다.",
   },
@@ -736,7 +736,7 @@ export const DEVICES: DeviceSpec[] = [
     brand: "ResMed",
     category: "cpap-medical",
     batteryWh: 56.0,
-    batteryMah: 15135,
+    batteryMah: 2333,
     nominalVoltage: 24.0,
     fastChargeWatts: 65,
     recommendedPdWatts: 65,

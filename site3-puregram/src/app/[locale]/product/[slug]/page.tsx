@@ -375,7 +375,7 @@ export default async function ProductAuditPage({
         </aside>
       </div>
 
-      <AdBanner locale={locale} slot={`product-${product.slug}`} />
+      <AdBanner locale={locale} />
 
       {/* Pre-loaded Custom Price Calculator */}
       <div className="space-y-2">

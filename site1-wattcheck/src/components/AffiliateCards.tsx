@@ -183,7 +183,7 @@ export default function AffiliateCards({
   requiredWatts = 30,
 }: AffiliateCardsProps) {
   const dict = getDictionary(locale);
-  const amazonTag = (process.env.NEXT_PUBLIC_AMAZON_TAG || "wattcheck-20").trim();
+  const amazonTag = (process.env.NEXT_PUBLIC_AMAZON_TAG || "kbu3986-20").trim();
   const coupangPartnersId = (process.env.NEXT_PUBLIC_COUPANG_PARTNERS_ID || "").trim();
   const coupangSubId = (process.env.NEXT_PUBLIC_COUPANG_SUBID || "").trim();
   const coupangRedirectUrl = (process.env.NEXT_PUBLIC_COUPANG_REDIRECT_URL || "").trim();

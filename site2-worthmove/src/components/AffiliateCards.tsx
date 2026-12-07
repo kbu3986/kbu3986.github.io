@@ -17,16 +17,11 @@ function buildCoupangUrl({
   query,
   partnersId,
   subId,
-  redirectUrl,
 }: {
   query: string;
   partnersId: string;
   subId: string;
-  redirectUrl: string;
 }): string {
-  if (redirectUrl) {
-    return redirectUrl;
-  }
   const params = new URLSearchParams({
     q: query,
     channel: "user",
@@ -43,10 +38,9 @@ export default function AffiliateCards({
   commuteMinutes = 50,
 }: AffiliateCardsProps) {
   const amazonTag =
-    (process.env.NEXT_PUBLIC_AMAZON_TAG || "").trim() || "worthmove-20";
-  const coupangPartnersId = (
-    process.env.NEXT_PUBLIC_COUPANG_PARTNERS_ID || ""
-  ).trim();
+    (process.env.NEXT_PUBLIC_AMAZON_TAG || "").trim() || "kbu3986-20";
+  const coupangPartnersId =
+    (process.env.NEXT_PUBLIC_COUPANG_PARTNERS_ID || "").trim() || "AF2200875";
   const coupangSubId =
     (process.env.NEXT_PUBLIC_COUPANG_SUBID || "").trim() || "worthmove";
   const coupangRedirectUrl = sanitizeHttpUrl(
@@ -175,7 +169,6 @@ export default function AffiliateCards({
                   query: item.query,
                   partnersId: coupangPartnersId,
                   subId: coupangSubId,
-                  redirectUrl: coupangRedirectUrl,
                 })
               : `https://www.amazon.com/s?k=${encodeURIComponent(
                   item.query

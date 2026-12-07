@@ -244,7 +244,7 @@ export default async function LocaleHomePage({
           </div>
         </section>
 
-        <AdBanner locale={locale} slot="home-above-calculator" />
+        <AdBanner locale={locale} />
 
         {/* Interactive Filler Tax & Pure Gram Calculator */}
         <PureGramCalculator locale={locale} />
@@ -254,7 +254,7 @@ export default async function LocaleHomePage({
 
         <AffiliateCards locale={locale} />
 
-        <AdBanner locale={locale} slot="home-below-leaderboard" />
+        <AdBanner locale={locale} />
 
         {/* Popular 1v1 Head-to-Head Matchups */}
         <section>

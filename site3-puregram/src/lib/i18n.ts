@@ -25,16 +25,24 @@ export function sanitizeVerificationToken(raw?: string): string {
 }
 
 /**
- * Normalizes AdSense publisher ID to `ca-pub-XXXXXXXXXXXXXXXX` format when set.
+ * Normalizes AdSense publisher ID strictly to `ca-pub-XXXXXXXXXXXXXXXX` (16 digits).
  */
 export function normalizeAdsenseClientId(raw?: string): string {
   if (!raw) return "";
   const token = sanitizeVerificationToken(raw);
-  const pubMatch = token.match(/pub-\d{10,20}/i);
-  if (pubMatch) return `ca-${pubMatch[0].toLowerCase()}`;
-  const digitsMatch = token.match(/^\d{10,20}$/);
-  if (digitsMatch) return `ca-pub-${digitsMatch[0]}`;
+  const pubMatch = token.match(/^(?:ca-)?pub-(\d{16})$/i);
+  if (pubMatch?.[1]) return `ca-pub-${pubMatch[1]}`;
+  if (/^\d{16}$/.test(token)) return `ca-pub-${token}`;
   return "";
+}
+
+/**
+ * Validates a manual AdSense display ad slot ID strictly as a 10-digit numeric string.
+ */
+export function normalizeAdsenseSlotId(raw?: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  return /^\d{10}$/.test(trimmed) ? trimmed : "";
 }
 
 export const ADSENSE_CLIENT_ID = normalizeAdsenseClientId(
@@ -50,10 +58,7 @@ export const NAVER_VERIFICATION = sanitizeVerificationToken(
 );
 
 export const AMAZON_TAG =
-  process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() || "puregram-20";
-
-export const IHERB_CODE =
-  process.env.NEXT_PUBLIC_IHERB_CODE?.trim() || "PUREGRAM";
+  process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() || "kbu3986-20";
 
 export const COUPANG_PARTNERS_ID =
   process.env.NEXT_PUBLIC_COUPANG_PARTNERS_ID?.trim() || "";
@@ -61,18 +66,23 @@ export const COUPANG_PARTNERS_ID =
 export const COUPANG_SUBID =
   process.env.NEXT_PUBLIC_COUPANG_SUBID?.trim() || "puregram";
 
-export const COUPANG_REDIRECT_URL =
-  process.env.NEXT_PUBLIC_COUPANG_REDIRECT_URL?.trim() || "";
+export function sanitizeHttpsUrl(raw?: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim().replace(/^["']|["']$/g, "");
+  return /^https:\/\//i.test(trimmed) ? trimmed : "";
+}
+
+export const COUPANG_REDIRECT_URL = sanitizeHttpsUrl(
+  process.env.NEXT_PUBLIC_COUPANG_REDIRECT_URL
+);
 
 export function sanitizeIframeSrc(raw?: string): string {
   if (!raw) return "";
   const trimmed = raw.trim();
   if (!trimmed) return "";
   const srcMatch = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
-  if (srcMatch && srcMatch[1]) {
-    return srcMatch[1].trim();
-  }
-  return trimmed.replace(/[<>"']/g, "").trim();
+  const candidate = (srcMatch?.[1] ?? trimmed).replace(/[<>"']/g, "").trim();
+  return /^https:\/\//i.test(candidate) ? candidate : "";
 }
 
 export const COUPANG_IFRAME_URL = sanitizeIframeSrc(
@@ -80,7 +90,7 @@ export const COUPANG_IFRAME_URL = sanitizeIframeSrc(
 );
 
 export const FTC_DISCLOSURE_EN =
-  "Affiliate Disclosure: As an Amazon Associate and iHerb partner, PureGram earns from qualifying purchases at no extra cost to you. Reference prices are updated periodically and may vary by flavor or pack size.";
+  "Affiliate Disclosure: As an Amazon Associate, PureGram earns from qualifying purchases at no extra cost to you. Reference prices are updated periodically and may vary by flavor or pack size.";
 
 export const FTC_DISCLOSURE_KO =
   "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
@@ -111,10 +121,6 @@ export function formatCurrency(
 
 export function buildAmazonUrl(query: string): string {
   return `https://www.amazon.com/s?k=${encodeURIComponent(query)}&tag=${encodeURIComponent(AMAZON_TAG)}`;
-}
-
-export function buildIherbUrl(query: string): string {
-  return `https://www.iherb.com/search?kw=${encodeURIComponent(query)}&rcode=${encodeURIComponent(IHERB_CODE)}`;
 }
 
 export function buildCoupangUrl(query: string): string {
@@ -162,7 +168,6 @@ export const DICTIONARY = {
     viewAudit: "Purity Audit",
     compare1v1: "1v1 Versus",
     buyAmazon: "Amazon Price",
-    buyIherb: "iHerb Check",
     buyCoupang: "Lowest Price (Coupang)",
     purityLabel: "Purity",
     fillerLabel: "Filler / Non-Active",
@@ -205,7 +210,6 @@ export const DICTIONARY = {
     viewAudit: "순도 성적표",
     compare1v1: "1:1 비교",
     buyAmazon: "아마존 직구",
-    buyIherb: "아이허브 확인",
     buyCoupang: "쿠팡 최저가 확인",
     purityLabel: "유효 순도",
     fillerLabel: "부형제·기타중량",

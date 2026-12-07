@@ -1,6 +1,6 @@
 /**
  * Sanitizes monetization & verification environment variables.
- * Handles both raw IDs/tokens AND full pasted HTML snippets (<meta ...>, <iframe ...>, <script ...>).
+ * Handles both raw IDs/tokens AND full pasted HTML snippets (<meta ...>, <iframe ...>).
  */
 
 export function extractMetaContent(raw?: string): string {
@@ -16,20 +16,25 @@ export function extractMetaContent(raw?: string): string {
 }
 
 export function normalizeAdsenseClientId(raw?: string): string {
-  if (!raw) return "";
-  const trimmed = raw.trim();
-  if (!trimmed) return "";
+  const cleaned = extractMetaContent(raw);
+  if (!cleaned) return "";
 
-  const pubMatch = trimmed.match(/(?:ca-)?pub-(\d{10,20})/i);
+  const pubMatch = cleaned.match(/^(?:ca-)?pub-(\d{16})$/i);
   if (pubMatch?.[1]) {
     return `ca-pub-${pubMatch[1]}`;
   }
 
-  if (/^\d{14,20}$/.test(trimmed)) {
-    return `ca-pub-${trimmed}`;
+  if (/^\d{16}$/.test(cleaned)) {
+    return `ca-pub-${cleaned}`;
   }
 
   return "";
+}
+
+export function normalizeAdsenseSlotId(raw?: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  return /^\d{10}$/.test(trimmed) ? trimmed : "";
 }
 
 export function extractIframeSrc(raw?: string): string {
@@ -38,9 +43,9 @@ export function extractIframeSrc(raw?: string): string {
   if (!trimmed) return "";
 
   const srcMatch = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
-  const candidate = srcMatch?.[1] ? srcMatch[1].trim() : trimmed;
+  const candidate = (srcMatch?.[1] ?? trimmed).replace(/^["']|["']$/g, "").trim();
 
-  if (/^https?:\/\//i.test(candidate)) {
+  if (/^https:\/\//i.test(candidate)) {
     return candidate;
   }
   return "";
@@ -49,7 +54,7 @@ export function extractIframeSrc(raw?: string): string {
 export function sanitizeHttpUrl(raw?: string): string {
   if (!raw) return "";
   const trimmed = raw.trim();
-  if (/^https?:\/\//i.test(trimmed)) {
+  if (/^https:\/\//i.test(trimmed)) {
     return trimmed;
   }
   return "";

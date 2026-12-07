@@ -27,6 +27,25 @@ export interface GlobalTaxPreset {
   description: string;
 }
 
+export const KR_STATUTORY_RATES_2026 = {
+  year: 2026,
+  nationalPensionEmployeeRate: 0.0475,
+  nationalPensionEmployeePct: 4.75,
+  nationalPensionMinMonthlyKRW: 400_000,
+  nationalPensionMaxMonthlyKRW: 6_370_000,
+  nationalPensionMinManwon: 40,
+  nationalPensionMaxManwon: 637,
+  healthInsuranceEmployeeRate: 0.03545,
+  healthInsuranceEmployeePct: 3.545,
+  longTermCareOfHealthRate: 0.1295,
+  longTermCareOfHealthPct: 12.95,
+  employmentInsuranceEmployeeRate: 0.009,
+  employmentInsuranceEmployeePct: 0.9,
+  localIncomeTaxRate: 0.1,
+  localIncomeTaxPct: 10,
+  standardTaxCreditKRW: 130_000,
+} as const;
+
 export const GLOBAL_TAX_PRESETS: GlobalTaxPreset[] = [
   {
     id: "US-AVG",
@@ -88,21 +107,21 @@ export const GLOBAL_TAX_PRESETS: GlobalTaxPreset[] = [
     id: "UK",
     label: "United Kingdom (Income Tax + National Insurance)",
     shortLabel: "UK (PAYE)",
-    currencySymbol: "$",
+    currencySymbol: "£",
     description: "Personal Allowance, 20%/40%/45% Income Tax + Class 1 NI.",
   },
   {
     id: "CA-ON",
     label: "Canada — Ontario (Federal + Provincial + CPP/EI)",
     shortLabel: "Canada (ON)",
-    currencySymbol: "$",
+    currencySymbol: "CA$",
     description: "Canadian Federal + Ontario brackets + CPP & EI deductions.",
   },
   {
     id: "AU",
     label: "Australia (2026 Stage 3 Brackets + Medicare Levy)",
     shortLabel: "Australia",
-    currencySymbol: "$",
+    currencySymbol: "A$",
     description: "Australian resident Stage 3 income tax brackets + 2% Medicare levy.",
   },
   {
@@ -113,6 +132,22 @@ export const GLOBAL_TAX_PRESETS: GlobalTaxPreset[] = [
     description: "Set your exact blended effective income + payroll tax rate.",
   },
 ];
+
+const GLOBAL_TAX_PRESET_ID_SET = new Set<string>(
+  GLOBAL_TAX_PRESETS.map((p) => p.id)
+);
+
+export function isGlobalTaxPresetId(
+  value: string | null | undefined
+): value is GlobalTaxPresetId {
+  return typeof value === "string" && GLOBAL_TAX_PRESET_ID_SET.has(value);
+}
+
+export function getCurrencySymbolForPreset(
+  preset: GlobalTaxPresetId = "US-AVG"
+): string {
+  return GLOBAL_TAX_PRESETS.find((p) => p.id === preset)?.currencySymbol ?? "$";
+}
 
 /**
  * 2026 US Federal Income Tax + FICA + State progressive estimator
@@ -379,26 +414,46 @@ export function calculateKoreanNetPay2026(
     };
   }
 
-  // 1. 국민연금 (근로자 4.75%, 상한 637만원 / 하한 40만원, 10원 미만 절사)
+  // 1. 국민연금 (기준소득월액 하한~상한, 10원 미만 절사)
   const pensionBase =
     monthlyTaxable <= 0
       ? 0
-      : Math.min(6_370_000, Math.max(400_000, monthlyTaxable));
-  const nationalPensionMonthly = Math.floor((pensionBase * 0.0475) / 10) * 10;
+      : Math.min(
+          KR_STATUTORY_RATES_2026.nationalPensionMaxMonthlyKRW,
+          Math.max(
+            KR_STATUTORY_RATES_2026.nationalPensionMinMonthlyKRW,
+            monthlyTaxable
+          )
+        );
+  const nationalPensionMonthly =
+    Math.floor(
+      (pensionBase * KR_STATUTORY_RATES_2026.nationalPensionEmployeeRate) / 10
+    ) * 10;
 
-  // 2. 건강보험 (근로자 3.545%, 10원 미만 절사)
+  // 2. 건강보험 (10원 미만 절사)
   const healthInsuranceMonthly =
-    Math.floor((monthlyTaxable * 0.03545) / 10) * 10;
+    Math.floor(
+      (monthlyTaxable * KR_STATUTORY_RATES_2026.healthInsuranceEmployeeRate) /
+        10
+    ) * 10;
 
-  // 3. 장기요양보험 (건강보험료의 12.95%, 10원 미만 절사)
+  // 3. 장기요양보험 (건강보험료 기준, 10원 미만 절사)
   const longTermCareMonthly =
-    Math.floor((healthInsuranceMonthly * 0.1295) / 10) * 10;
+    Math.floor(
+      (healthInsuranceMonthly *
+        KR_STATUTORY_RATES_2026.longTermCareOfHealthRate) /
+        10
+    ) * 10;
 
-  // 4. 고용보험 (근로자 0.9%, 10원 미만 절사)
+  // 4. 고용보험 (10원 미만 절사)
   const employmentInsuranceMonthly =
-    Math.floor((monthlyTaxable * 0.009) / 10) * 10;
+    Math.floor(
+      (monthlyTaxable *
+        KR_STATUTORY_RATES_2026.employmentInsuranceEmployeeRate) /
+        10
+    ) * 10;
 
-  // 5. 근로소득세 (연간 총급여 기준 1인 가구 표준 공제 산출)
+  // 5. 근로소득세 (연간 총급여 기준 1인 가구 산출)
   const annualTaxableGross = monthlyTaxable * 12;
   let earnedIncomeDeduction = 0;
   if (annualTaxableGross <= 5_000_000) {
@@ -422,44 +477,15 @@ export function calculateKoreanNetPay2026(
     0,
     annualTaxableGross - earnedIncomeDeduction
   );
-  const annualSocialInsurance =
-    (nationalPensionMonthly +
-      healthInsuranceMonthly +
+  // 연금보험료공제(국민연금)는 항상 공제 가능; 건강·장기요양·고용보험(특별소득공제)은 표준세액공제(13만원)와 택일
+  const annualPensionDeduction = nationalPensionMonthly * 12;
+  const annualSpecialInsuranceDeduction =
+    (healthInsuranceMonthly +
       longTermCareMonthly +
       employmentInsuranceMonthly) *
     12;
 
   const personalDeduction = 1_500_000;
-  const taxBase = Math.max(
-    0,
-    earnedIncomeAmount - personalDeduction - annualSocialInsurance
-  );
-
-  // 2026 종합소득 과세표준 구간별 세율
-  let calculatedTax = 0;
-  if (taxBase <= 14_000_000) {
-    calculatedTax = taxBase * 0.06;
-  } else if (taxBase <= 50_000_000) {
-    calculatedTax = 840_000 + (taxBase - 14_000_000) * 0.15;
-  } else if (taxBase <= 88_000_000) {
-    calculatedTax = 6_240_000 + (taxBase - 50_000_000) * 0.24;
-  } else if (taxBase <= 150_000_000) {
-    calculatedTax = 15_360_000 + (taxBase - 88_000_000) * 0.35;
-  } else if (taxBase <= 300_000_000) {
-    calculatedTax = 37_060_000 + (taxBase - 150_000_000) * 0.38;
-  } else if (taxBase <= 500_000_000) {
-    calculatedTax = 94_060_000 + (taxBase - 300_000_000) * 0.4;
-  } else if (taxBase <= 1_000_000_000) {
-    calculatedTax = 174_060_000 + (taxBase - 500_000_000) * 0.42;
-  } else {
-    calculatedTax = 384_060_000 + (taxBase - 1_000_000_000) * 0.45;
-  }
-
-  // 근로소득세액공제
-  const rawTaxCredit =
-    calculatedTax <= 1_300_000
-      ? calculatedTax * 0.55
-      : 715_000 + (calculatedTax - 1_300_000) * 0.3;
 
   let creditCap = 740_000;
   if (annualTaxableGross <= 33_000_000) {
@@ -481,14 +507,63 @@ export function calculateKoreanNetPay2026(
     );
   }
 
-  const standardTaxCredit = 130_000;
-  const annualFinalIncomeTax = Math.max(
+  const computeTaxAfterEarnedCredit = (taxBase: number): number => {
+    let calculatedTax = 0;
+    if (taxBase <= 14_000_000) {
+      calculatedTax = taxBase * 0.06;
+    } else if (taxBase <= 50_000_000) {
+      calculatedTax = 840_000 + (taxBase - 14_000_000) * 0.15;
+    } else if (taxBase <= 88_000_000) {
+      calculatedTax = 6_240_000 + (taxBase - 50_000_000) * 0.24;
+    } else if (taxBase <= 150_000_000) {
+      calculatedTax = 15_360_000 + (taxBase - 88_000_000) * 0.35;
+    } else if (taxBase <= 300_000_000) {
+      calculatedTax = 37_060_000 + (taxBase - 150_000_000) * 0.38;
+    } else if (taxBase <= 500_000_000) {
+      calculatedTax = 94_060_000 + (taxBase - 300_000_000) * 0.4;
+    } else if (taxBase <= 1_000_000_000) {
+      calculatedTax = 174_060_000 + (taxBase - 500_000_000) * 0.42;
+    } else {
+      calculatedTax = 384_060_000 + (taxBase - 1_000_000_000) * 0.45;
+    }
+
+    const rawTaxCredit =
+      calculatedTax <= 1_300_000
+        ? calculatedTax * 0.55
+        : 715_000 + (calculatedTax - 1_300_000) * 0.3;
+
+    return Math.max(0, calculatedTax - Math.min(rawTaxCredit, creditCap));
+  };
+
+  // Option A: 특별소득공제(건강·장기요양·고용보험) 적용 (표준세액공제 미적용)
+  const taxBaseWithSpecial = Math.max(
     0,
-    calculatedTax - Math.min(rawTaxCredit, creditCap) - standardTaxCredit
+    earnedIncomeAmount -
+      personalDeduction -
+      annualPensionDeduction -
+      annualSpecialInsuranceDeduction
+  );
+  const taxWithSpecial = computeTaxAfterEarnedCredit(taxBaseWithSpecial);
+
+  // Option B: 표준세액공제(13만원) 적용 (특별소득공제 미적용)
+  const taxBaseWithStandard = Math.max(
+    0,
+    earnedIncomeAmount - personalDeduction - annualPensionDeduction
+  );
+  const taxWithStandard = Math.max(
+    0,
+    computeTaxAfterEarnedCredit(taxBaseWithStandard) -
+      KR_STATUTORY_RATES_2026.standardTaxCreditKRW
   );
 
+  // 소득세법 제59조의4 제9항: 특별소득공제와 표준세액공제는 택일 적용
+  const annualFinalIncomeTax = Math.min(taxWithSpecial, taxWithStandard);
+
   const incomeTaxMonthly = Math.floor(annualFinalIncomeTax / 12 / 10) * 10;
-  const localIncomeTaxMonthly = Math.floor((incomeTaxMonthly * 0.1) / 10) * 10;
+  const localIncomeTaxMonthly =
+    Math.floor(
+      (incomeTaxMonthly * KR_STATUTORY_RATES_2026.localIncomeTaxRate) / 10
+    ) * 10;
 
   const totalMonthlyDeduction =
     nationalPensionMonthly +
@@ -537,6 +612,10 @@ export interface JobInput {
   annualPerks: number;
   /** KO only: Monthly non-taxable meal/childcare allowance in Manwon (default 20만원) */
   monthlyNonTaxableManwon?: number;
+  /** Optional per-job tax jurisdiction override (e.g., comparing US-CA vs US-TX) */
+  taxPreset?: GlobalTaxPresetId;
+  /** Optional per-job custom effective tax rate (%) when taxPreset === "CUSTOM" */
+  customTaxRatePct?: number;
 }
 
 export interface EvaluatedJob {
@@ -620,10 +699,12 @@ export function evaluateJob(
   }
 
   // EN mode
+  const resolvedPreset = input.taxPreset ?? taxPreset;
+  const resolvedCustomPct = input.customTaxRatePct ?? customTaxRatePct;
   const en = calculateGlobalNetPay(
     input.annualGross,
-    taxPreset,
-    customTaxRatePct
+    resolvedPreset,
+    resolvedCustomPct
   );
   const annualPerksBase = Math.max(0, input.annualPerks);
   const annualCommuteCostBase = Math.max(0, input.monthlyCommuteCost) * 12;
@@ -664,6 +745,8 @@ export type VerdictTier =
 export interface ComparisonResult {
   current: EvaluatedJob;
   offer: EvaluatedJob;
+  currentTaxPreset: GlobalTaxPresetId;
+  offerTaxPreset: GlobalTaxPresetId;
   nominalGrossDeltaBase: number;
   taxDeltaBase: number;
   commuteCostDeltaBase: number;
@@ -725,15 +808,28 @@ export function compareJobs(
   offerInput: JobInput,
   locale: Locale,
   taxPreset: GlobalTaxPresetId = "US-AVG",
-  customTaxRatePct = 26
+  customTaxRatePct = 26,
+  offerTaxPreset?: GlobalTaxPresetId
 ): ComparisonResult {
+  const resolvedCurrentPreset = currentInput.taxPreset ?? taxPreset;
+  const resolvedOfferPreset = offerInput.taxPreset ?? offerTaxPreset ?? taxPreset;
+  const resolvedCurrentCustomPct =
+    currentInput.customTaxRatePct ?? customTaxRatePct;
+  const resolvedOfferCustomPct =
+    offerInput.customTaxRatePct ?? customTaxRatePct;
+
   const current = evaluateJob(
     currentInput,
     locale,
-    taxPreset,
-    customTaxRatePct
+    resolvedCurrentPreset,
+    resolvedCurrentCustomPct
   );
-  const offer = evaluateJob(offerInput, locale, taxPreset, customTaxRatePct);
+  const offer = evaluateJob(
+    offerInput,
+    locale,
+    resolvedOfferPreset,
+    resolvedOfferCustomPct
+  );
 
   const nominalGrossDeltaBase =
     offer.annualGrossBase - current.annualGrossBase;
@@ -749,17 +845,24 @@ export function compareJobs(
   const lostDaysDelta = lostHoursDelta / 24;
 
   const trueHourlyDeltaBase = offer.trueHourlyBase - current.trueHourlyBase;
-  const trueHourlyDeltaPct =
-    current.trueHourlyBase > 0
-      ? (trueHourlyDeltaBase / current.trueHourlyBase) * 100
-      : 0;
+  let trueHourlyDeltaPct = 0;
+  if (current.trueHourlyBase > 0) {
+    trueHourlyDeltaPct = (trueHourlyDeltaBase / current.trueHourlyBase) * 100;
+  } else if (current.trueHourlyBase < 0) {
+    trueHourlyDeltaPct =
+      (trueHourlyDeltaBase / Math.abs(current.trueHourlyBase)) * 100;
+  } else if (trueHourlyDeltaBase > 0) {
+    trueHourlyDeltaPct = 100;
+  } else if (trueHourlyDeltaBase < 0) {
+    trueHourlyDeltaPct = -100;
+  }
 
   const breakEvenGrossInputUnit = solveBreakEvenOfferGross(
     current.trueHourlyBase,
     offerInput,
     locale,
-    taxPreset,
-    customTaxRatePct
+    resolvedOfferPreset,
+    resolvedOfferCustomPct
   );
   const breakEvenGrossBase =
     locale === "ko" ? breakEvenGrossInputUnit * 10_000 : breakEvenGrossInputUnit;
@@ -858,6 +961,8 @@ export function compareJobs(
   return {
     current,
     offer,
+    currentTaxPreset: resolvedCurrentPreset,
+    offerTaxPreset: resolvedOfferPreset,
     nominalGrossDeltaBase,
     taxDeltaBase,
     commuteCostDeltaBase,
@@ -880,7 +985,12 @@ export function compareJobs(
 export function formatCurrency(
   amountBase: number,
   locale: Locale,
-  opts?: { showSign?: boolean; compact?: boolean }
+  opts?: {
+    showSign?: boolean;
+    compact?: boolean;
+    taxPreset?: GlobalTaxPresetId;
+    currencySymbol?: string;
+  }
 ): string {
   const sign =
     opts?.showSign && amountBase > 0
@@ -905,16 +1015,19 @@ export function formatCurrency(
     return `${sign}${abs.toLocaleString("ko-KR")}원`;
   }
 
+  const symbol =
+    opts?.currencySymbol ?? getCurrencySymbolForPreset(opts?.taxPreset);
   if (opts?.compact && abs >= 1_000) {
-    return `${sign}$${(abs / 1_000).toFixed(abs % 1_000 === 0 ? 0 : 1)}k`;
+    return `${sign}${symbol}${(abs / 1_000).toFixed(abs % 1_000 === 0 ? 0 : 1)}k`;
   }
-  return `${sign}$${abs.toLocaleString("en-US")}`;
+  return `${sign}${symbol}${abs.toLocaleString("en-US")}`;
 }
 
 export function formatHourly(
   hourlyBase: number,
   locale: Locale,
-  showSign = false
+  showSign = false,
+  taxPreset?: GlobalTaxPresetId
 ): string {
   const sign =
     showSign && hourlyBase > 0 ? "+" : hourlyBase < 0 ? "-" : "";
@@ -922,5 +1035,6 @@ export function formatHourly(
   if (locale === "ko") {
     return `${sign}${Math.round(abs).toLocaleString("ko-KR")}원`;
   }
-  return `${sign}$${abs.toFixed(2)}`;
+  const symbol = getCurrencySymbolForPreset(taxPreset);
+  return `${sign}${symbol}${abs.toFixed(2)}`;
 }

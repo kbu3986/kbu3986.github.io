@@ -100,7 +100,7 @@ export default async function MahHubPage({
         </p>
       </header>
 
-      <AdBanner locale={locale} slot="4001" />
+      <AdBanner locale={locale} />
 
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="overflow-x-auto rounded-2xl border border-slate-200">

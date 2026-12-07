@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KR_STATUTORY_RATES_2026 } from "@/lib/calculator";
 import type { Locale } from "@/lib/site-config";
 
 interface FooterProps {
@@ -16,7 +17,7 @@ export default function Footer({ locale }: FooterProps) {
             </p>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               {locale === "ko"
-                ? "2026년 4대보험(국민연금 4.75%·건강보험 3.545%·장기요양·고용보험) 및 근로소득세·통근 비용·야근 시간을 반영한 실질 시급 & 이직 손익 분석기."
+                ? `${KR_STATUTORY_RATES_2026.year}년 4대보험(국민연금 ${KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%·건강보험 ${KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%·장기요양·고용보험) 및 근로소득세·통근 비용·야근 시간을 반영한 실질 시급 & 이직 손익 분석기.`
                 : "2026 after-tax take-home pay, commute time drain, unpaid overtime, and RTO vs. Remote true hourly wage calculator."}
             </p>
             <div className="mt-4 flex flex-wrap gap-3 text-xs font-bold text-emerald-400">

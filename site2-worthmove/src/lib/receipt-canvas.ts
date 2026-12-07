@@ -153,13 +153,19 @@ export function renderReceiptToCanvas(
   ctx.font = `800 22px ${monoStack}`;
   ctx.textAlign = "left";
   ctx.fillText(
-    formatCurrency(result.current.annualGrossBase, locale, { compact: true }),
+    formatCurrency(result.current.annualGrossBase, locale, {
+      compact: true,
+      taxPreset: result.currentTaxPreset,
+    }),
     left,
     y
   );
   ctx.textAlign = "right";
   ctx.fillText(
-    formatCurrency(result.offer.annualGrossBase, locale, { compact: true }),
+    formatCurrency(result.offer.annualGrossBase, locale, {
+      compact: true,
+      taxPreset: result.offerTaxPreset,
+    }),
     right,
     y
   );
@@ -198,6 +204,7 @@ export function renderReceiptToCanvas(
   drawDashedLine(y);
 
   // Line items
+  const displayPreset = result.offerTaxPreset;
   const rows: Array<{
     label: string;
     value: string;
@@ -209,6 +216,7 @@ export function renderReceiptToCanvas(
       value: formatCurrency(result.nominalGrossDeltaBase, locale, {
         showSign: true,
         compact: locale === "ko",
+        taxPreset: displayPreset,
       }),
       tone: result.nominalGrossDeltaBase >= 0 ? "positive" : "negative",
     },
@@ -220,6 +228,7 @@ export function renderReceiptToCanvas(
       value: formatCurrency(-result.taxDeltaBase, locale, {
         showSign: true,
         compact: locale === "ko",
+        taxPreset: displayPreset,
       }),
       tone: result.taxDeltaBase > 0 ? "negative" : "positive",
     },
@@ -231,6 +240,7 @@ export function renderReceiptToCanvas(
       value: formatCurrency(-result.commuteCostDeltaBase, locale, {
         showSign: true,
         compact: locale === "ko",
+        taxPreset: displayPreset,
       }),
       tone: result.commuteCostDeltaBase > 0 ? "negative" : "positive",
     },
@@ -242,6 +252,7 @@ export function renderReceiptToCanvas(
       value: formatCurrency(result.perksDeltaBase, locale, {
         showSign: true,
         compact: locale === "ko",
+        taxPreset: displayPreset,
       }),
       tone: result.perksDeltaBase >= 0 ? "positive" : "negative",
     },
@@ -253,6 +264,7 @@ export function renderReceiptToCanvas(
       value: formatCurrency(result.realAnnualNetDeltaBase, locale, {
         showSign: true,
         compact: locale === "ko",
+        taxPreset: displayPreset,
       }),
       tone: result.realAnnualNetDeltaBase >= 0 ? "positive" : "negative",
       bold: true,
@@ -270,7 +282,7 @@ export function renderReceiptToCanvas(
     {
       label:
         locale === "ko" ? "7. 현 직장 진짜 시급" : "7. CURRENT TRUE HOURLY",
-      value: `${formatHourly(result.current.trueHourlyBase, locale)}/${
+      value: `${formatHourly(result.current.trueHourlyBase, locale, false, result.currentTaxPreset)}/${
         locale === "ko" ? "시간" : "hr"
       }`,
       tone: "neutral",
@@ -278,7 +290,7 @@ export function renderReceiptToCanvas(
     {
       label:
         locale === "ko" ? "8. 이직 오퍼 진짜 시급" : "8. NEW OFFER TRUE HOURLY",
-      value: `${formatHourly(result.offer.trueHourlyBase, locale)}/${
+      value: `${formatHourly(result.offer.trueHourlyBase, locale, false, result.offerTaxPreset)}/${
         locale === "ko" ? "시간" : "hr"
       }`,
       tone: "neutral",
@@ -325,7 +337,7 @@ export function renderReceiptToCanvas(
     1
   )}%`;
   ctx.fillText(
-    `${formatHourly(result.trueHourlyDeltaBase, locale, true)} (${pctStr})`,
+    `${formatHourly(result.trueHourlyDeltaBase, locale, true, displayPreset)} (${pctStr})`,
     right,
     y
   );
@@ -347,6 +359,7 @@ export function renderReceiptToCanvas(
   ctx.fillText(
     formatCurrency(result.breakEvenGrossBase, locale, {
       compact: locale === "ko",
+      taxPreset: displayPreset,
     }),
     right,
     y

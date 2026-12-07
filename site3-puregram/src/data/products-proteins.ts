@@ -26,7 +26,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 84.99,
     priceKrw: 98900,
     amazonQuery: "Optimum Nutrition Gold Standard 100 Whey 5 lb",
-    iherbQuery: "Optimum Nutrition Gold Standard 100 Whey 5 lb",
     coupangQuery: "옵티멈뉴트리션 골드스탠다드 웨이 2.27kg",
     summary: {
       en: "The global benchmark whey blend leading with Whey Protein Isolate. Delivers 78.9% protein purity with minimal gums and instant mixability.",
@@ -81,7 +80,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 96.99,
     priceKrw: 124900,
     amazonQuery: "Dymatize ISO100 Hydrolyzed Protein Powder 5 lb",
-    iherbQuery: "Dymatize ISO100 Hydrolyzed 5 lb",
     coupangQuery: "다이마타이즈 ISO100 2.27kg",
     summary: {
       en: "Ultra-fast digesting hydrolyzed whey isolate engineered for strict macros and lactose sensitivity, hitting an elite 83.3% purity and 4.4 kcal/g protein.",
@@ -136,7 +134,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 69.99,
     priceKrw: 74900,
     amazonQuery: "Myprotein Impact Whey Protein 5.5 lb",
-    iherbQuery: "Myprotein Impact Whey Protein",
     coupangQuery: "마이프로틴 임팩트 웨이 프로틴 2.5kg",
     summary: {
       en: "No-frills pouch packaging passes savings straight to pure protein gram cost. At 80.0% purity across 100 scoops, it dominates bulk value leaderboards.",
@@ -191,7 +188,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 89.99,
     priceKrw: 96900,
     amazonQuery: "Myprotein Impact Whey Isolate 5.5 lb",
-    iherbQuery: "Myprotein Impact Whey Isolate",
     coupangQuery: "마이프로틴 임팩트 웨이 아이솔레이트 2.5kg",
     summary: {
       en: "Achieves a staggering 88.0% flavored purity (22g protein in a tiny 25g scoop) at only 93 calories, delivering arguably the best WPI pure-gram value globally.",
@@ -246,7 +242,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 64.99,
     priceKrw: 76500,
     amazonQuery: "BSN Syntha-6 Protein Powder 5 lb Chocolate",
-    iherbQuery: "BSN Syntha 6 5 lb",
     coupangQuery: "BSN 신타6 초콜릿 밀크쉐이크 2.27kg",
     summary: {
       en: "Famous milkshake taste, but PureGram's audit reveals why: a 47g scoop holds only 22g protein (46.8% purity) and 25g carbs/fats/creamer, leaving only 48 scoops in a 5 lb tub.",
@@ -298,7 +293,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 54.99,
     priceKrw: 69900,
     amazonQuery: "Kirkland Signature Creamy Chocolate Whey Protein 5.4 lb",
-    iherbQuery: "Whey Protein Isolate Concentrate 5 lb",
     coupangQuery: "커클랜드 시그니처 웨이 프로틴 2.45kg",
     summary: {
       en: "Costco's powerhouse entry disrupts the whey index with 1,750g of total pure protein for ~$55, crushing brand-name competitors on true cost per 10g protein.",
@@ -352,7 +346,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 42.99,
     priceKrw: 46900,
     amazonQuery: "Korean Hydrolyzed Whey Protein Powder Selex",
-    iherbQuery: "Hydrolyzed Whey Protein Powder",
     coupangQuery: "셀렉스 코어프로틴 프로 608g 2개",
     summary: {
       en: "Korea's #1 adult & family daily protein formula featuring patented low-molecular hydrolyzed protein plus calcium, vitamin D, and leucine—built for gentle digestion over raw isolate purity.",
@@ -405,7 +398,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 49.99,
     priceKrw: 58900,
     amazonQuery: "Chocolate Whey Protein Concentrate Isolate 4.4 lb",
-    iherbQuery: "Chocolate Whey Protein Powder",
     coupangQuery: "칼로바이 퍼펙트 파워쉐이크 초코맛 2kg",
     summary: {
       en: "Domestic Korean fitness bestseller delivering fast domestic shipping and sweet chocolate milk taste with 27g protein per 44g serving (61.4% purity).",
@@ -460,7 +452,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 34.99,
     priceKrw: 44900,
     amazonQuery: "Orgain Organic Vegan Protein Powder 2.74 lb Chocolate",
-    iherbQuery: "Orgain Organic Protein Powder 1.24 kg",
     coupangQuery: "올게인 오가닉 프로틴 초콜릿 1.24kg",
     summary: {
       en: "America's #1 selling organic vegan shake tastes remarkably smooth, though its organic erythritol/creamier base means a 46g two-scoop serving yields 21g protein (45.7% purity).",
@@ -513,7 +504,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 79.99,
     priceKrw: 99000,
     amazonQuery: "Vega Sport Premium Vegan Protein Powder 4.1 lb",
-    iherbQuery: "Vega Sport Premium Protein Chocolate",
     coupangQuery: "베가 스포츠 프리미엄 비건 프로틴",
     summary: {
       en: "Built for serious plant-based athletes: packs 30g complete protein into a 41g scoop (73.2% purity—exceptionally high for flavored vegan blends) with NSF Certified for Sport assurance.",
@@ -568,7 +558,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 57.99,
     priceKrw: 76000,
     amazonQuery: "Naked Pea Protein Powder Unflavored 5 lb",
-    iherbQuery: "Pea Protein Isolate Unflavored 5 lb",
     coupangQuery: "네이키드 피 프로틴 분리완두단백 2.27kg",
     summary: {
       en: "Zero sweeteners, zero gums, single ingredient. Delivers a ferocious 90.0% purity (27g protein per 30g scoop) and independent heavy-metal testing at rock-bottom cost per 10g.",
@@ -623,7 +612,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 44.99,
     priceKrw: 59500,
     amazonQuery: "GHOST Vegan Protein Powder Chocolate Cereal Milk",
-    iherbQuery: "Ghost Vegan Protein",
     coupangQuery: "고스트 비건 프로틴 초콜릿",
     summary: {
       en: "Full-disclosure label shows exact gram weights of pea, pumpkin, and watermelon seed proteins, delivering dessert-tier flavor at 58.8% scoop purity and 120 calories.",
@@ -675,7 +663,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 39.99,
     priceKrw: 52000,
     amazonQuery: "Sunwarrior Warrior Blend Organic Vegan Protein 750g",
-    iherbQuery: "Sunwarrior Warrior Blend Chocolate 750g",
     coupangQuery: "선워리어 워리어 블렌드 프로틴 750g",
     summary: {
       en: "Clean fermented organic pea and hemp formula packs 18g protein into a compact 25g scoop (72.0% purity) with only 100 kcal and zero added sugar.",
@@ -728,7 +715,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 36.99,
     priceKrw: 48900,
     amazonQuery: "Garden of Life Raw Organic Protein Powder",
-    iherbQuery: "Garden of Life Raw Organic Protein",
     coupangQuery: "가든오브라이프 로우 오가닉 프로틴",
     summary: {
       en: "Cold-processed sprouted grains plus live probiotics and enzymes hit an impressive 78.6% purity (22g protein in 28g scoop) with dual USDA Organic + NSF certifications.",
@@ -781,7 +767,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 49.99,
     priceKrw: 53900,
     amazonQuery: "Soy Protein Isolate Powder 5 lb",
-    iherbQuery: "Soy Protein Isolate Powder",
     coupangQuery: "마이프로틴 소이 프로틴 아이솔레이트 2.5kg",
     summary: {
       en: "The undisputed king of pure protein per dollar across ALL categories: 90.0% purity (27g protein per 30g scoop, 2,241g pure protein per bag) at an ultra-lean 108 calories.",
@@ -835,7 +820,6 @@ export const PROTEIN_PRODUCTS: ProductSpec[] = [
     priceUsd: 26.99,
     priceKrw: 32900,
     amazonQuery: "Korean Cacao Soy Pea Vegan Protein Powder",
-    iherbQuery: "Chocolate Soy Pea Vegan Protein",
     coupangQuery: "랩노쉬 식물성 프로틴 파우더 카카오",
     summary: {
       en: "Popular Korean meal-friendly vegan shake blending soy and pea isolates with rich Dutch cacao for easy water mixing at 52.5% scoop purity.",

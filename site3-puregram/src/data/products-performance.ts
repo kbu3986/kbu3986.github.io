@@ -26,7 +26,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 32.99,
     priceKrw: 39900,
     amazonQuery: "Optimum Nutrition Micronized Creatine Monohydrate Powder 600g",
-    iherbQuery: "Optimum Nutrition Micronized Creatine Powder 600g",
     coupangQuery: "옵티멈뉴트리션 마이크로나이즈드 크레아틴 600g",
     summary: {
       en: "100% label purity across 120 full 5g doses with Informed Choice banned-substance testing—delivering 4 months of daily creatine at pennies per day.",
@@ -81,7 +80,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 42.0,
     priceKrw: 56000,
     amazonQuery: "Thorne Creatine Monohydrate 90 Servings NSF",
-    iherbQuery: "Thorne Creatine 450g",
     coupangQuery: "쏜리서치 크레아틴 450g",
     summary: {
       en: "Clinical gold-standard purity favored by pro sports teams and longevity physicians. Every batch is NSF Certified for Sport with superior water dispersion.",
@@ -132,11 +130,10 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 21.95,
     priceKrw: 27900,
     amazonQuery: "Nutricost Creatine Monohydrate Micronized Powder 500g",
-    iherbQuery: "Nutricost Creatine Monohydrate 500g",
     coupangQuery: "뉴트리코스트 크레아틴 모노하이드레이트 500g",
     summary: {
-      en: "Amazon & iHerb bestseller combining rigid plastic tub convenience, 100% pure 200-mesh micronized creatine, and roughly $0.22 per 5g daily serving.",
-      ko: "아이허브·쿠팡 직구 가성비 1순위 크레아틴. 단단한 플라스틱 통에 100회분(500g) 순도 100% 크레아틴을 담아 하루 200원대 유지비를 실현합니다.",
+      en: "Amazon bestseller combining rigid plastic tub convenience, 100% pure 200-mesh micronized creatine, and roughly $0.22 per 5g daily serving.",
+      ko: "아마존·쿠팡 직구 가성비 1순위 크레아틴. 단단한 플라스틱 통에 100회분(500g) 순도 100% 크레아틴을 담아 하루 200원대 유지비를 실현합니다.",
     },
     pros: {
       en: [
@@ -183,7 +180,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 31.96,
     priceKrw: 41500,
     amazonQuery: "BulkSupplements Creatine Monohydrate Powder 1kg",
-    iherbQuery: "Creatine Monohydrate 1kg",
     coupangQuery: "벌크서플리먼트 크레아틴 1kg",
     summary: {
       en: "200 days of 5g pure creatine in one minimalist foil pouch—setting the absolute floor for true cost per 5g pure creatine (~$0.16 / ₩208).",
@@ -234,7 +230,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 34.99,
     priceKrw: 44500,
     amazonQuery: "MuscleTech Cell-Tech Creatine Powder Fruit Punch 3 lb",
-    iherbQuery: "MuscleTech Cell Tech Creatine",
     coupangQuery: "머슬텍 셀텍 크레아틴 1.36kg",
     summary: {
       en: "Classic 'insulin-spike' creatine matrix exposed by PureGram math: a massive 3 lb tub holds only 28 servings because 89.8% of every 49g scoop is sugar/carbs & flavoring!",
@@ -286,7 +281,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 49.99,
     priceKrw: 68000,
     amazonQuery: "Transparent Labs Creatine HMB 30 Servings",
-    iherbQuery: "Creatine HMB Powder",
     coupangQuery: "트랜스페어런트랩스 크레아틴 HMB",
     summary: {
       en: "Stacks 5g creatine with 1.5g HMB and Vitamin D with Informed Sport certification—clean ingredients, though PureGram shows you pay ~7x more per 5g creatine for the HMB add-on.",
@@ -339,7 +333,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 34.99,
     priceKrw: 38900,
     amazonQuery: "Creapure Creatine Monohydrate Powder 500g",
-    iherbQuery: "Creapure Creatine Monohydrate",
     coupangQuery: "마이프로틴 크레아퓨어 500g",
     summary: {
       en: "Uses 100% German-manufactured Creapure® (tested free of DCD and DHT synthesis byproducts) at a fraction of boutique supplement brand markups.",
@@ -390,7 +383,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 24.99,
     priceKrw: 31900,
     amazonQuery: "NOW Sports Micronized Creatine Monohydrate 600g",
-    iherbQuery: "NOW Foods Sports Micronized Creatine 600g",
     coupangQuery: "나우푸드 크레아틴 파우더 600g",
     summary: {
       en: "Trusted family-owned US lab testing meets 600g rigid-tub value—hitting ~$0.21 per 5g pure creatine with zero additives.",
@@ -444,7 +436,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 36.95,
     priceKrw: 46900,
     amazonQuery: "Sports Research Triple Strength Omega 3 Fish Oil 150 Softgels",
-    iherbQuery: "Sports Research Omega 3 Fish Oil Triple Strength 150",
     coupangQuery: "스포츠리서치 오메가3 트리플 스트렝스 150정",
     summary: {
       en: "One single softgel packs 950mg pure combined EPA+DHA inside 1,250mg wild Alaska pollock rTG oil (76.0% purity, IFOS 5-Star)—dominating both US and Korean direct-import value charts.",
@@ -497,7 +488,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 69.95,
     priceKrw: 84900,
     amazonQuery: "Nordic Naturals Ultimate Omega Lemon 180 Softgels",
-    iherbQuery: "Nordic Naturals Ultimate Omega 180 Softgels",
     coupangQuery: "노르딕내추럴스 얼티밋 오메가 180정",
     summary: {
       en: "Renowned Norwegian freshness and zero fishy burps, but PureGram's label audit reveals 2 softgels (2,000mg oil) yield 1,100mg pure EPA+DHA (55.0% purity) at nearly 3x the unit cost of value rTG rivals.",
@@ -550,7 +540,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 43.0,
     priceKrw: 57000,
     amazonQuery: "Thorne Super EPA 90 Gelcaps",
-    iherbQuery: "Thorne Super EPA 90",
     coupangQuery: "쏜리서치 슈퍼 EPA 90캡슐",
     summary: {
       en: "High-EPA cardiovascular & athletic recovery formula hitting 69.5% EPA+DHA purity in a manageable 1,000mg gelcap with NSF Certified for Sport pedigree.",
@@ -601,7 +590,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 47.9,
     priceKrw: 61900,
     amazonQuery: "Carlson Elite Omega-3 Gems 120 Softgels",
-    iherbQuery: "Carlson Labs Elite Omega-3 Gems",
     coupangQuery: "칼슨랩스 엘리트 오메가3 120정",
     summary: {
       en: "IFOS 5-Star Norwegian cold-water fish oil delivering a hefty 1,400mg pure EPA+DHA per 2-gel serving (56.0% purity) at mid-tier cost per active gram.",
@@ -652,7 +640,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 35.99,
     priceKrw: 45900,
     amazonQuery: "Viva Naturals Triple Strength Omega 3 Fish Oil 90 Softgels",
-    iherbQuery: "Triple Strength rTG Omega 3 90 Softgels",
     coupangQuery: "비바내추럴스 트리플 스트렝스 오메가3 90정",
     summary: {
       en: "Supercritical CO2 extraction achieves an astonishing 85.5% pure EPA+DHA concentration (1,880mg active out of 2,200mg oil!) with IFOS 5-Star testing—minimal filler oil waste.",
@@ -705,7 +692,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 14.99,
     priceKrw: 21900,
     amazonQuery: "Kirkland Signature Fish Oil 1000mg 400 Softgels",
-    iherbQuery: "Fish Oil 1000mg 400 Softgels",
     coupangQuery: "커클랜드 피쉬오일 1000mg 400정",
     summary: {
       en: "Case study #1 in PureGram's Omega-3 Filler Tax! Cheap per 1000mg EPA+DHA on paper (~$0.15), YET only 25.0% pure—meaning you must swallow FOUR giant pills (3,000mg useless fat!) to get 1,000mg EPA+DHA.",
@@ -758,7 +744,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 31.99,
     priceKrw: 36900,
     amazonQuery: "Korean Enteric rTG Omega 3 Mini Softgels",
-    iherbQuery: "Enteric Coated rTG Omega 3",
     coupangQuery: "종근당건강 프로메가 알티지 오메가3 듀얼 3박스",
     summary: {
       en: "Korea's #1 pharmacy & Coupang domestic Omega-3 featuring enteric-coated mini rTG capsules that dissolve in the intestine (zero fishy burps) at 57.7% purity.",
@@ -809,7 +794,6 @@ export const PERFORMANCE_PRODUCTS: ProductSpec[] = [
     priceUsd: 33.99,
     priceKrw: 38900,
     amazonQuery: "Plant Softgel Mini rTG Omega 3 600mg",
-    iherbQuery: "Mini rTG Omega 3",
     coupangQuery: "고려은단 퓨어 알티지 오메가3 이지 3박스",
     summary: {
       en: "Pairs easy-swallow gelatin-free plant softgels and blister packaging with 58.8% rTG purity—a top Korean gift and daily compliance choice.",

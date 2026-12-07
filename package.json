@@ -4,6 +4,7 @@
   "private": true,
   "description": "Unified 4-site GitHub Pages monorepo for kbu3986.github.io (site0-hub, site1-wattcheck, site2-worthmove, site3-puregram)",
   "scripts": {
+    "test": "node --test tests/*.test.mjs",
     "build:hub": "npm --prefix site0-hub run build",
     "build:wattcheck": "npm --prefix site1-wattcheck run build",
     "build:worthmove": "npm --prefix site2-worthmove run build",

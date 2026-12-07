@@ -132,7 +132,7 @@ export default async function KoreaRulesPage({
         <KoreaSafetyChecklist locale={locale} showFullLink={false} />
       </header>
 
-      <AdBanner locale={locale} slot="5001" />
+      <AdBanner locale={locale} />
 
       {/* Korean Carrier Quick Links */}
       <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

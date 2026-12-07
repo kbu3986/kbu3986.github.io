@@ -3,7 +3,6 @@ import { EnrichedProduct, Locale } from "@/lib/types";
 import {
   buildAmazonUrl,
   buildCoupangUrl,
-  buildIherbUrl,
   COUPANG_REDIRECT_URL,
   DICTIONARY,
   FTC_DISCLOSURE_EN,
@@ -53,17 +52,6 @@ export function BuyButtons({
               <ExternalLink className="h-3.5 w-3.5 opacity-80" />
             </a>
           )}
-          {!compact && (
-            <a
-              href={buildIherbUrl(product.iherbQuery)}
-              target="_blank"
-              rel="sponsored nofollow noopener"
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-600/40 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
-            >
-              <span>{t.buyIherb}</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-80" />
-            </a>
-          )}
         </div>
         {showDisclosure && (
           <p className="text-[11px] font-medium text-slate-600 leading-snug">
@@ -88,17 +76,6 @@ export function BuyButtons({
           <ShoppingCart className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
           <span>{t.buyAmazon}</span>
           <ExternalLink className="h-3 w-3 opacity-80" />
-        </a>
-        <a
-          href={buildIherbUrl(product.iherbQuery)}
-          target="_blank"
-          rel="sponsored nofollow noopener"
-          className={`inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-600/30 bg-emerald-50 font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors ${
-            compact ? "px-2 py-1.5 text-xs" : "px-3.5 py-2.5 text-sm"
-          }`}
-        >
-          <span>{t.buyIherb}</span>
-          <ExternalLink className="h-3 w-3 opacity-75" />
         </a>
       </div>
       {showDisclosure && (

@@ -14,33 +14,40 @@ export function sanitizeMetaToken(raw?: string): string {
 }
 
 /**
- * Normalizes AdSense publisher ID to `ca-pub-XXXXXXXXXXXXXXXX` format
- * whether user entered `ca-pub-...`, `pub-...`, raw digits, or a `<meta>` tag.
+ * Normalizes AdSense publisher ID strictly to `ca-pub-XXXXXXXXXXXXXXXX` (16 digits).
+ * Returns empty string for any invalid or incomplete input.
  */
 export function normalizeAdsenseClientId(raw?: string): string {
   const cleaned = sanitizeMetaToken(raw);
   if (!cleaned) return "";
-  const pubMatch = cleaned.match(/(?:ca-)?pub-(\d{10,20})/i);
-  if (pubMatch && pubMatch[1]) {
+  const pubMatch = cleaned.match(/^(?:ca-)?pub-(\d{16})$/i);
+  if (pubMatch?.[1]) {
     return `ca-pub-${pubMatch[1]}`;
   }
-  if (/^\d{10,20}$/.test(cleaned)) {
+  if (/^\d{16}$/.test(cleaned)) {
     return `ca-pub-${cleaned}`;
   }
-  return cleaned;
+  return "";
 }
 
 /**
- * Extracts `src` URL if user pasted a full `<iframe src="..."></iframe>` snippet,
- * or returns the trimmed URL directly.
+ * Validates a manual AdSense display ad slot ID strictly as a 10-digit numeric string.
+ */
+export function normalizeAdsenseSlotId(raw?: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  return /^\d{10}$/.test(trimmed) ? trimmed : "";
+}
+
+/**
+ * Extracts `src` URL if user pasted a full `<iframe src="..."></iframe>` snippet
+ * and strictly requires an `https://` URL.
  */
 export function sanitizeIframeUrl(raw?: string): string {
   if (!raw) return "";
   const trimmed = raw.trim();
   if (!trimmed) return "";
   const srcMatch = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
-  if (srcMatch && srcMatch[1]) {
-    return srcMatch[1].trim();
-  }
-  return trimmed.replace(/^["']|["']$/g, "").trim();
+  const candidate = (srcMatch?.[1] ?? trimmed).replace(/^["']|["']$/g, "").trim();
+  return /^https:\/\//i.test(candidate) ? candidate : "";
 }

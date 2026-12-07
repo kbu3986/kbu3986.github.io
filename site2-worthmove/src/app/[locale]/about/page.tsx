@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calculator, Mail, Scale, ShieldCheck } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
+import { KR_STATUTORY_RATES_2026 } from "@/lib/calculator";
 import {
   buildPageMetadata,
   isValidLocale,
@@ -28,7 +29,7 @@ export async function generateMetadata({
       pathWithoutLocale: "/about",
       title: "서비스 소개 · 2026 세금/실질시급 산출 방법론 & 문의 | 이직손익판독기",
       description:
-        "이직손익판독기(WorthMove)가 2026년 4대보험(국민연금 4.75%·건강보험 3.545%), 근로소득세, 통근 비용, 야근 시간을 결합해 진짜 시급과 본전 연봉을 산출하는 공식과 운영 안내.",
+        `이직손익판독기(WorthMove)가 ${KR_STATUTORY_RATES_2026.year}년 4대보험(국민연금 ${KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%·건강보험 ${KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%), 근로소득세, 통근 비용, 야근 시간을 결합해 진짜 시급과 본전 연봉을 산출하는 공식과 운영 안내.`,
     });
   }
 
@@ -99,8 +100,10 @@ export default async function AboutPage({
                   2026 세법·4대보험 반영
                 </h2>
                 <p className="mt-1 text-xs text-slate-600">
-                  국민연금 4.75%(개정안), 건강보험 3.545%, 장기요양 12.95%,
-                  고용보험 0.9% 및 근로소득 간이세액 산출식 적용.
+                  국민연금 {KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%(개정안), 건강보험{" "}
+                  {KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%, 장기요양{" "}
+                  {KR_STATUTORY_RATES_2026.longTermCareOfHealthPct}%, 고용보험{" "}
+                  {KR_STATUTORY_RATES_2026.employmentInsuranceEmployeePct}% 및 근로소득 간이세액 산출식 적용.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -150,20 +153,23 @@ export default async function AboutPage({
                   표준에서 제외하며 계산기에서 직접 조정할 수 있습니다.
                 </li>
                 <li>
-                  <strong>국민연금</strong>: 2026년 시행 기준 근로자 부담분{" "}
-                  <strong>4.75%</strong> 및 기준소득월액 상·하한액(40만원~637만원)
-                  적용.
+                  <strong>국민연금</strong>: {KR_STATUTORY_RATES_2026.year}년 시행 기준 근로자 부담분{" "}
+                  <strong>{KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%</strong> 및 기준소득월액 상·하한액(
+                  {KR_STATUTORY_RATES_2026.nationalPensionMinManwon}만원~
+                  {KR_STATUTORY_RATES_2026.nationalPensionMaxManwon}만원) 적용.
                 </li>
                 <li>
                   <strong>건강보험·장기요양·고용보험</strong>: 건강보험 근로자
-                  부담분 3.545%, 장기요양보험(건보료의 12.95%), 고용보험 근로자
-                  부담분 0.9% 적용.
+                  부담분 {KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%, 장기요양보험(건보료의{" "}
+                  {KR_STATUTORY_RATES_2026.longTermCareOfHealthPct}%), 고용보험 근로자 부담분{" "}
+                  {KR_STATUTORY_RATES_2026.employmentInsuranceEmployeePct}% 적용.
                 </li>
                 <li>
                   <strong>근로소득세 및 지방소득세</strong>: 1인 가구 표준
-                  근로소득공제, 기본 인적공제(150만원), 4대보험료 소득공제, 과세표준
-                  6%~45% 누진세율, 근로소득세액공제 및 표준세액공제 반영 후
-                  지방소득세 10% 가산.
+                  근로소득공제, 기본 인적공제(150만원), 국민연금 공제, 과세표준
+                  6%~45% 누진세율, 근로소득세액공제 및 특별소득공제(건강·장기요양·고용보험)와 표준세액공제(
+                  {(KR_STATUTORY_RATES_2026.standardTaxCreditKRW / 10_000).toFixed(0)}만원) 중
+                  유리한 방식 택일 반영 후 지방소득세 {KR_STATUTORY_RATES_2026.localIncomeTaxPct}% 가산.
                 </li>
               </ul>
             </section>
@@ -190,12 +196,12 @@ export default async function AboutPage({
                 신규 수도권 출퇴근 노선 추가 요청, 세율 업데이트 제보, 제휴 문의는
                 공식 GitHub 저장소 이슈 트래커(
                 <a
-                  href="https://github.com/kbu3986/worthmove-global/issues"
+                  href="https://github.com/kbu3986/kbu3986.github.io/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-emerald-700 underline"
                 >
-                  github.com/kbu3986/worthmove-global/issues
+                  github.com/kbu3986/kbu3986.github.io/issues
                 </a>
                 )를 통해 남겨주시면 신속히 검토하여 반영하겠습니다.
               </p>
@@ -316,12 +322,12 @@ export default async function AboutPage({
                 Have feedback, a tax bracket update, or a feature request? Open
                 an issue on our public repository at{" "}
                 <a
-                  href="https://github.com/kbu3986/worthmove-global/issues"
+                  href="https://github.com/kbu3986/kbu3986.github.io/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-emerald-700 underline"
                 >
-                  github.com/kbu3986/worthmove-global/issues
+                  github.com/kbu3986/kbu3986.github.io/issues
                 </a>
                 .
               </p>

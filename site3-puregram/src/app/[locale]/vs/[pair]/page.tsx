@@ -555,7 +555,7 @@ export default async function VsComparisonPage({
         </table>
       </section>
 
-      <AdBanner locale={locale} slot={`vs-${spec.pairSlug}`} />
+      <AdBanner locale={locale} />
 
       {/* Related Matchups in Category */}
       <section className="space-y-4">

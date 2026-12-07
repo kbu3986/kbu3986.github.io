@@ -23,7 +23,7 @@ Global + Korean Programmatic SEO Web Application for **2026 Airline Power Bank W
 - `NEXT_PUBLIC_ADSENSE_ID` — Google AdSense ID (`ca-pub-XXXXXXXXXXXXXXXX`); automatically injects `<meta name="google-adsense-account">`, AdSense loader `<script>`, and generates `public/ads.txt` on `prebuild`
 - `NEXT_PUBLIC_GSC_VERIFICATION` — Google Search Console verification token (accepts raw token or full `<meta>` tag)
 - `NEXT_PUBLIC_NAVER_VERIFICATION` — Naver Search Advisor verification token (accepts raw token or full `<meta>` tag)
-- `NEXT_PUBLIC_AMAZON_TAG` — Amazon Associates tag for `/en` pages (defaults to `wattcheck-20`)
+- `NEXT_PUBLIC_AMAZON_TAG` — Amazon Associates tag for `/en` pages (defaults to `kbu3986-20`)
 - `NEXT_PUBLIC_COUPANG_PARTNERS_ID` — Coupang Partners tracking ID (e.g. `AF1234567`) for `/ko` pages
 - `NEXT_PUBLIC_COUPANG_SUBID` — Coupang Partners `subId` tracking label for `/ko` pages
 - `NEXT_PUBLIC_COUPANG_REDIRECT_URL` — Optional custom `https://link.coupang.com/a/...` shortlink for primary `/ko` CTA

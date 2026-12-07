@@ -9,123 +9,24 @@ import {
   Flame,
   Sparkles,
 } from "lucide-react";
-import { calculatePureGramMetrics } from "@/lib/calculator";
+import {
+  CALCULATOR_PRESETS,
+  calculatePureGramMetrics,
+  getCalculatorPresetForCategory,
+  type CalculatorPresetConfig,
+} from "@/lib/calculator";
 import {
   defaultCurrencyForLocale,
   DICTIONARY,
   formatCurrency,
 } from "@/lib/i18n";
-import { CategoryId, Currency, Locale, MassUnit } from "@/lib/types";
+import { CategoryId, Currency, Locale } from "@/lib/types";
 import { PurityBar } from "./PurityBar";
-
-interface PresetConfig {
-  id: string;
-  category: CategoryId;
-  labelEn: string;
-  labelKo: string;
-  benchmarkAmount: number;
-  unit: MassUnit;
-  benchmarkLabelEn: string;
-  benchmarkLabelKo: string;
-  activeLabelEn: string;
-  activeLabelKo: string;
-  servingLabelEn: string;
-  servingLabelKo: string;
-  sampleUsd: number;
-  sampleKrw: number;
-  servings: number;
-  servingWeight: number;
-  activeWeight: number;
-  calories: number;
-}
-
-const PRESETS: PresetConfig[] = [
-  {
-    id: "protein",
-    category: "whey-protein",
-    labelEn: "Protein Powder (per 10g)",
-    labelKo: "프로틴 파우더 (10g 기준)",
-    benchmarkAmount: 10,
-    unit: "g",
-    benchmarkLabelEn: "per 10g Pure Protein",
-    benchmarkLabelKo: "순수 단백질 10g당",
-    activeLabelEn: "Pure Protein / Serving (g)",
-    activeLabelKo: "1회 순수 단백질 함량 (g)",
-    servingLabelEn: "Scoop / Serving Weight (g)",
-    servingLabelKo: "1회 스쿱 총중량 (g)",
-    sampleUsd: 84.99,
-    sampleKrw: 98900,
-    servings: 74,
-    servingWeight: 30.4,
-    activeWeight: 24,
-    calories: 120,
-  },
-  {
-    id: "omega3",
-    category: "omega-3",
-    labelEn: "Omega-3 EPA+DHA (per 1000mg)",
-    labelKo: "오메가3 EPA+DHA (1000mg 기준)",
-    benchmarkAmount: 1000,
-    unit: "mg",
-    benchmarkLabelEn: "per 1000mg Pure EPA+DHA",
-    benchmarkLabelKo: "순수 EPA+DHA 1000mg당",
-    activeLabelEn: "Combined Pure EPA+DHA (mg)",
-    activeLabelKo: "1회 순수 EPA+DHA 합산 (mg)",
-    servingLabelEn: "Total Fish Oil Weight (mg)",
-    servingLabelKo: "1회 총 어유 캡슐중량 (mg)",
-    sampleUsd: 36.95,
-    sampleKrw: 46900,
-    servings: 150,
-    servingWeight: 1250,
-    activeWeight: 950,
-    calories: 15,
-  },
-  {
-    id: "creatine",
-    category: "creatine",
-    labelEn: "Creatine (per 5g)",
-    labelKo: "크레아틴 (5g 기준)",
-    benchmarkAmount: 5,
-    unit: "g",
-    benchmarkLabelEn: "per 5g Pure Creatine",
-    benchmarkLabelKo: "순수 크레아틴 5g당",
-    activeLabelEn: "Pure Creatine / Serving (g)",
-    activeLabelKo: "1회 순수 크레아틴 (g)",
-    servingLabelEn: "Scoop Weight (g)",
-    servingLabelKo: "1회 스쿱 총중량 (g)",
-    sampleUsd: 24.99,
-    sampleKrw: 31900,
-    servings: 120,
-    servingWeight: 5,
-    activeWeight: 5,
-    calories: 0,
-  },
-  {
-    id: "electrolytes",
-    category: "electrolytes",
-    labelEn: "Electrolytes (per 1000mg)",
-    labelKo: "전해질 파우더 (1000mg 기준)",
-    benchmarkAmount: 1000,
-    unit: "mg",
-    benchmarkLabelEn: "per 1000mg Pure Electrolytes",
-    benchmarkLabelKo: "순수 전해질 1000mg당",
-    activeLabelEn: "Pure Na+K+Mg Ions (mg)",
-    activeLabelKo: "1회 나트륨+칼륨+마그네슘 합산 (mg)",
-    servingLabelEn: "Stick / Scoop Weight (mg)",
-    servingLabelKo: "1포·1스쿱 총중량 (mg)",
-    sampleUsd: 45.0,
-    sampleKrw: 62000,
-    servings: 30,
-    servingWeight: 6000,
-    activeWeight: 1260,
-    calories: 5,
-  },
-];
 
 interface QuickSample {
   nameEn: string;
   nameKo: string;
-  presetId: string;
+  category: CategoryId;
   priceUsd: number;
   priceKrw: number;
   servings: number;
@@ -138,7 +39,7 @@ const QUICK_SAMPLES: QuickSample[] = [
   {
     nameEn: "ISO100 Isolate (83.3% Pure)",
     nameKo: "ISO100 분리유청 (순도 83.3%)",
-    presetId: "protein",
+    category: "whey-protein",
     priceUsd: 96.99,
     priceKrw: 124900,
     servings: 76,
@@ -149,7 +50,7 @@ const QUICK_SAMPLES: QuickSample[] = [
   {
     nameEn: "Syntha-6 Blend (46.8% Pure)",
     nameKo: "신타6 복합단백 (순도 46.8%)",
-    presetId: "protein",
+    category: "whey-protein",
     priceUsd: 64.99,
     priceKrw: 76500,
     servings: 48,
@@ -160,7 +61,7 @@ const QUICK_SAMPLES: QuickSample[] = [
   {
     nameEn: "Budget 25% Fish Oil Trap",
     nameKo: "저순도 25% 일반 오메가3",
-    presetId: "omega3",
+    category: "omega-3",
     priceUsd: 14.99,
     priceKrw: 21900,
     servings: 400,
@@ -171,7 +72,7 @@ const QUICK_SAMPLES: QuickSample[] = [
   {
     nameEn: "rTG Triple Omega-3 (76% Pure)",
     nameKo: "스포츠리서치 rTG (순도 76%)",
-    presetId: "omega3",
+    category: "omega-3",
     priceUsd: 36.95,
     priceKrw: 46900,
     servings: 150,
@@ -200,16 +101,12 @@ export function PureGramCalculator({
   initialValues,
 }: PureGramCalculatorProps) {
   const t = DICTIONARY[locale];
-  const initialPreset =
-    PRESETS.find((p) => p.category === initialCategory) ||
-    (initialCategory === "plant-protein" || initialCategory === "rtd-protein"
-      ? PRESETS[0]
-      : PRESETS[0]);
+  const initialPreset = getCalculatorPresetForCategory(initialCategory);
 
   const [currency, setCurrency] = useState<Currency>(
     defaultCurrencyForLocale(locale)
   );
-  const [preset, setPreset] = useState<PresetConfig>(initialPreset);
+  const [preset, setPreset] = useState<CalculatorPresetConfig>(initialPreset);
   const [price, setPrice] = useState<number>(
     initialValues
       ? locale === "ko"
@@ -233,7 +130,7 @@ export function PureGramCalculator({
   );
   const [dailyServings, setDailyServings] = useState<number>(1);
 
-  const selectPreset = (next: PresetConfig) => {
+  const selectPreset = (next: CalculatorPresetConfig) => {
     setPreset(next);
     setPrice(currency === "KRW" ? next.sampleKrw : next.sampleUsd);
     setTotalServings(next.servings);
@@ -243,7 +140,7 @@ export function PureGramCalculator({
   };
 
   const applySample = (sample: QuickSample) => {
-    const found = PRESETS.find((p) => p.id === sample.presetId) || PRESETS[0];
+    const found = getCalculatorPresetForCategory(sample.category);
     setPreset(found);
     setPrice(currency === "KRW" ? sample.priceKrw : sample.priceUsd);
     setTotalServings(sample.servings);
@@ -330,7 +227,7 @@ export function PureGramCalculator({
 
         {/* Category Mode Tabs */}
         <div className="mt-4 flex flex-wrap gap-2">
-          {PRESETS.map((p) => {
+          {CALCULATOR_PRESETS.map((p) => {
             const active = p.id === preset.id;
             return (
               <button

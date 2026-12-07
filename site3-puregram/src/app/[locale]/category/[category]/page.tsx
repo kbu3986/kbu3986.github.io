@@ -251,7 +251,7 @@ export default async function CategoryLeaderboardPage({
         lockCategory
       />
 
-      <AdBanner locale={locale} slot={`cat-${cat.id}`} />
+      <AdBanner locale={locale} />
 
       <AffiliateCards locale={locale} category={cat.id} />
 

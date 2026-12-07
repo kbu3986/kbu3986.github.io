@@ -114,12 +114,16 @@ export function calculateDeviceCharges(
 /**
  * IATA / ICAO / FAA / Korean MOLIT Passenger Cabin Battery Tier:
  * - <= 100 Wh: green (Carry-on allowed worldwide without airline approval)
- * - 100.01 - 160 Wh: amber (Airline approval required, max 2 pieces)
+ * - 100.01 - 160 Wh: amber if carrier allows 100-160 Wh with approval (max 2 pcs),
+ *                    otherwise red (e.g., Emirates bans >100 Wh entirely)
  * - > 160 Wh: red (Strictly prohibited on passenger aircraft)
  */
-export function getCabinSafetyTier(wh: number): SafetyTier {
+export function getCabinSafetyTier(
+  wh: number,
+  allows100To160Wh: boolean = true
+): SafetyTier {
   if (wh <= 100) return "green";
-  if (wh <= 160) return "amber";
+  if (allows100To160Wh && wh <= 160) return "amber";
   return "red";
 }
 

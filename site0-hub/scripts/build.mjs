@@ -43,24 +43,265 @@ function extractMetaContent(raw) {
 }
 
 function normalizeAdsenseId(raw) {
-  if (!raw) return { clientId: "", pubId: "" };
-  const trimmed = String(raw).trim();
-  const match = trimmed.match(/(?:ca-)?pub-(\d{10,20})/i);
+  const cleaned = extractMetaContent(raw);
+  if (!cleaned) return { clientId: "", pubId: "" };
+  const match = cleaned.match(/^(?:ca-)?pub-(\d{16})$/i);
   if (match) {
     return {
       clientId: `ca-pub-${match[1]}`,
       pubId: `pub-${match[1]}`,
     };
   }
+  if (/^\d{16}$/.test(cleaned)) {
+    return {
+      clientId: `ca-pub-${cleaned}`,
+      pubId: `pub-${cleaned}`,
+    };
+  }
   return { clientId: "", pubId: "" };
 }
 
 const SITE_URL = "https://kbu3986.github.io";
+const ISSUES_URL = "https://github.com/kbu3986/kbu3986.github.io/issues";
 const { clientId: adsenseClientId, pubId: adsensePubId } = normalizeAdsenseId(
   process.env.NEXT_PUBLIC_ADSENSE_ID || ""
 );
 const gscToken = extractMetaContent(process.env.NEXT_PUBLIC_GSC_VERIFICATION || "");
 const naverToken = extractMetaContent(process.env.NEXT_PUBLIC_NAVER_VERIFICATION || "");
+
+/**
+ * Single Source of Truth for all hub services:
+ * drives EN/KO cards, service counts, navigation, JSON-LD hasPart, sitemap-index.xml, and robots.txt.
+ */
+const HUB_SERVICES = [
+  {
+    id: "specmatrix",
+    navLabel: "SpecMatrix",
+    showInNav: true,
+    featuredBorder: true,
+    tagClass: "tag-blue",
+    enHref: "/specmatrix-global/en",
+    koHref: "/specmatrix-global/ko",
+    hasKo: true,
+    jsonLdName:
+      "SpecMatrix Global — Evidence-Anchored Product Spec Matrices (WattCheck · PureGram · CycleGear)",
+    jsonLdUrl: `${SITE_URL}/specmatrix-global/en`,
+    sitemaps: [
+      `${SITE_URL}/specmatrix-global/sitemap-core.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-wattcheck-en.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-wattcheck-ko.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-puregram-en.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-puregram-ko.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-cyclegear-en.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-cyclegear-ko.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-hometech-en.xml`,
+      `${SITE_URL}/specmatrix-global/sitemap-hometech-ko.xml`,
+    ],
+    robotsSitemap: `${SITE_URL}/specmatrix-global/sitemap-index.xml`,
+    en: {
+      tag: "NEW · Evidence-Anchored Lab · 200+ Pages",
+      title: "SpecMatrix Global (스펙매트릭스)",
+      description:
+        "Model-by-model verified specification matrices, 1:1 weighted VS simulators, and live calculators spanning 60 audited SKUs across power banks/GaN, endurance gels & road cycling gear.",
+      featuresHtml: [
+        '<a href="/specmatrix-global/en/wattcheck/matrix/airlines-30">30-Airline Battery Rules &amp; USB-PD Multi-Port Matrix (25 SKUs)</a>',
+        '<a href="/specmatrix-global/en/puregram/matrix/energy-gels">Endurance Energy Gels &amp; Creatine True Cost per Active Gram (20 SKUs)</a>',
+        '<a href="/specmatrix-global/en/cyclegear/matrix/power-meters">Road Cycling Power Meters, GPS &amp; Hookless Tire Safety Matrix (15 SKUs)</a>',
+      ],
+      primaryCta: "Open SpecMatrix (EN) →",
+      secondaryCta: "한국어",
+    },
+    ko: {
+      tag: "NEW · 실제품 스펙 검증 매트릭스 · 200+ 페이지",
+      title: "스펙매트릭스 (SpecMatrix Global)",
+      description:
+        "공식 스펙시트·영양성분표·항공사 규정 원문에 고정된 60개 실제품 정밀 프로파일, 1:1 가중치 VS 시뮬레이터 및 버티컬 전용 인터랙티브 계산기를 제공합니다.",
+      featuresHtml: [
+        '<a href="/specmatrix-global/ko/wattcheck/matrix/airlines-30">최신 GaN·보조배터리 25종 × 30개 항공사 국토부 2026 기내반입 매트릭스</a>',
+        '<a href="/specmatrix-global/ko/puregram/matrix/energy-gels">지구력 에너지젤·전해질·크레아틴 20종 순수 유효성분 실단가 계산기</a>',
+        '<a href="/specmatrix-global/ko/cyclegear/matrix/power-meters">로드사이클 파워미터·GPS·후크리스 타이어 15종 호환성·안전 매트릭스</a>',
+      ],
+      primaryCta: "스펙매트릭스 열기 (한국어) →",
+      secondaryCta: "EN",
+    },
+  },
+  {
+    id: "pin2pin",
+    navLabel: "Pin2Pin",
+    showInNav: false,
+    featuredBorder: false,
+    tagClass: "tag-emerald",
+    enHref: "/pin2pin-global/en/",
+    koHref: "",
+    hasKo: false,
+    jsonLdName:
+      "Pin2Pin Global — Datasheet-Verified Semiconductor Pinout & Cross-Reference DB",
+    jsonLdUrl: `${SITE_URL}/pin2pin-global/en/`,
+    sitemaps: [`${SITE_URL}/pin2pin-global/sitemap.xml`],
+    robotsSitemap: `${SITE_URL}/pin2pin-global/sitemap.xml`,
+    en: {
+      tag: "B2B Electronics · 200+ Pages",
+      title: "Pin2Pin Global (Semiconductor Cross-Ref)",
+      description:
+        "Official PDF datasheet & 300 DPI pinout-verified replacement cross-reference covering 50 iconic LDOs, DC-DC buck/boost ICs, and op-amps with live thermal & ripple calculators.",
+      featuresHtml: [
+        "85 head-to-head IC comparisons &amp; 50 drop-in alternative matrices",
+        "21 crisp SVG package pinouts (SOT-23, SOIC-8, TO-252, SOT-223)",
+        "Interactive LDO Thermal, DC-DC Ripple &amp; Op-Amp GBWP calculators",
+      ],
+      primaryCta: "Open Pin2Pin (EN) →",
+      secondaryCta: "",
+    },
+    ko: {
+      tag: "HW 엔지니어링 · 200+ 페이지 (EN)",
+      title: "Pin2Pin Global (반도체 대체·핀아웃 DB)",
+      description:
+        "공식 제조사 PDF 데이터시트와 300 DPI 핀아웃 검증 기반 LDO·DC-DC·Op-Amp 50종 대체품 매트릭스 및 열·리플·GBWP 계산기를 제공합니다.",
+      featuresHtml: [
+        "85쌍 IC 1:1 비교 &amp; 50종 드롭인 대체품 매트릭스",
+        "SOT-23·SOIC-8·TO-252 등 21종 고해상도 패키지 핀아웃 SVG",
+        "LDO 열 설계 · DC-DC 리플 · Op-Amp GBWP 실시간 계산기",
+      ],
+      primaryCta: "Pin2Pin 열기 (EN) →",
+      secondaryCta: "",
+    },
+  },
+  {
+    id: "wattcheck",
+    navLabel: "WattCheck",
+    showInNav: true,
+    featuredBorder: false,
+    tagClass: "tag-blue",
+    enHref: "/wattcheck-global/en",
+    koHref: "/wattcheck-global/ko",
+    hasKo: true,
+    jsonLdName: "WattCheck — Airline Power Bank Wh Rules & Device Charge Sizer",
+    jsonLdUrl: `${SITE_URL}/wattcheck-global/en`,
+    sitemaps: [`${SITE_URL}/wattcheck-global/sitemap.xml`],
+    robotsSitemap: `${SITE_URL}/wattcheck-global/sitemap.xml`,
+    en: {
+      tag: "Aviation & Electronics · 190+ Guides",
+      title: "WattCheck (와트체크)",
+      description:
+        "Instant bidirectional mAh ↔ Wh ↔ kWh converter, 2026 airline carry-on lithium battery compliance checker, and real-world 82% DC-DC USB-C PD device charge estimator.",
+      featuresHtml: [
+        "30 global &amp; Korean airline carry-on rules (TSA/FAA, Korean Air, Emirates, ANA)",
+        "40 smartphones, laptops, handheld consoles, drones &amp; CPAP battery specs",
+        "2025–2026 Korea MOLIT zip-lock pouch &amp; overhead bin safety checklist",
+      ],
+      primaryCta: "Open WattCheck (EN) →",
+      secondaryCta: "한국어",
+    },
+    ko: {
+      tag: "항공·배터리 안전 · 190+ 가이드",
+      title: "와트체크 (WattCheck)",
+      description:
+        "mAh ↔ Wh ↔ kWh 양방향 변환기 및 2026 국토교통부·전 세계 항공사 기내반입 가능 여부 즉시 판정 도구입니다.",
+      featuresHtml: [
+        "대한항공·아시아나·제주항공·진에어·티웨이 등 30개 항공사 규정 수록",
+        "아이폰·갤럭시·맥북·스팀덱·드론 등 40종 실사용 완충 횟수 계산",
+        "기내 선반 보관 금지 &amp; 투명 지퍼백·절연테이프 필수 체크리스트",
+      ],
+      primaryCta: "와트체크 열기 (한국어) →",
+      secondaryCta: "EN",
+    },
+  },
+  {
+    id: "worthmove",
+    navLabel: "WorthMove",
+    showInNav: true,
+    featuredBorder: false,
+    tagClass: "tag-emerald",
+    enHref: "/worthmove-global/en",
+    koHref: "/worthmove-global/ko",
+    hasKo: true,
+    jsonLdName: "WorthMove — True Hourly Wage & RTO vs Remote Calculator",
+    jsonLdUrl: `${SITE_URL}/worthmove-global/en`,
+    sitemaps: [`${SITE_URL}/worthmove-global/sitemap.xml`],
+    robotsSitemap: `${SITE_URL}/worthmove-global/sitemap.xml`,
+    en: {
+      tag: "Personal Finance & Career · 326+ Guides",
+      title: "WorthMove (이직손익판독기)",
+      description:
+        "Side-by-side True Hourly Wage & Return-to-Office (RTO) break-even calculator with progressive US/Global & 2026 Korean 4-major-insurance after-tax take-home engines.",
+      featuresHtml: [
+        "Computes net hourly pay after commute hours, transit/fuel drain &amp; unpaid OT",
+        "Binary-search Break-Even Offer Solver + downloadable PNG thermal receipt",
+        "172 salary tables, 48 RTO showdowns &amp; 36 major commuter corridor analyses",
+      ],
+      primaryCta: "Open WorthMove (EN) →",
+      secondaryCta: "한국어",
+    },
+    ko: {
+      tag: "연봉·커리어 금융 · 326+ 가이드",
+      title: "이직손익판독기 (WorthMove)",
+      description:
+        "2026년 4대보험·소득세 실수령액과 왕복 통근 시간·교통비·야근을 반영해 '내 진짜 시급'과 '이직 본전 연봉'을 계산합니다.",
+      featuresHtml: [
+        "수원↔강남, 안양↔판교, 김포↔여의도 등 36개 주요 통근 노선 분석",
+        "3,000만~1.5억원 연봉별 실수령액표 및 통근시간별 실질 시급 비교",
+        "커뮤니티·단톡방 공유용 감열지 영수증 PNG 이미지 즉시 저장",
+      ],
+      primaryCta: "이직손익판독기 열기 →",
+      secondaryCta: "EN",
+    },
+  },
+  {
+    id: "puregram",
+    navLabel: "PureGram",
+    showInNav: true,
+    featuredBorder: false,
+    tagClass: "tag-amber",
+    enHref: "/puregram-global/en",
+    koHref: "/puregram-global/ko",
+    hasKo: true,
+    jsonLdName: "PureGram — Supplement Purity & Cost Per Active Gram Index",
+    jsonLdUrl: `${SITE_URL}/puregram-global/en`,
+    sitemaps: [`${SITE_URL}/puregram-global/sitemap.xml`],
+    robotsSitemap: `${SITE_URL}/puregram-global/sitemap.xml`,
+    en: {
+      tag: "Health & Supplement Value · 342+ Guides",
+      title: "PureGram (순수그램 가성비 사전)",
+      description:
+        "Filler-tax auditor & live sortable leaderboard ranking protein powders, creatine, omega-3 (pure EPA+DHA), and electrolytes strictly by verified cost per active gram.",
+      featuresHtml: [
+        "48 bestselling global &amp; Korean supplements audited for active-ingredient purity %",
+        "228 head-to-head 1v1 comparison pages across 6 supplement categories",
+        "Omega-3 ranked by combined pure EPA+DHA mg—never raw fish oil weight",
+      ],
+      primaryCta: "Open PureGram (EN) →",
+      secondaryCta: "한국어",
+    },
+    ko: {
+      tag: "영양제·프로틴 가성비 · 342+ 가이드",
+      title: "순수그램 가성비 사전 (PureGram)",
+      description:
+        "통 가격에 숨은 부형제 거품을 걷어내고 순수 단백질 10g, 순수 EPA+DHA 1000mg, 크레아틴 5g당 진짜 단가로 순위를 매깁니다.",
+      featuresHtml: [
+        "국내외 인기 보충제·영양제·닭가슴살·프로틴음료 48종 정밀 분석",
+        "동일 카테고리 인기 제품 간 1:1 순도·가성비 맞대결 228페이지",
+        "오메가3 어유 총량이 아닌 순수 EPA+DHA 합산 함량 기준 랭킹",
+      ],
+      primaryCta: "순수그램 열기 (한국어) →",
+      secondaryCta: "EN",
+    },
+  },
+];
+
+const EN_COUNT_WORDS = {
+  1: "one",
+  2: "two",
+  3: "three",
+  4: "four",
+  5: "five",
+  6: "six",
+  7: "seven",
+  8: "eight",
+  9: "nine",
+  10: "ten",
+};
+const SERVICE_COUNT = HUB_SERVICES.length;
+const SERVICE_COUNT_EN = EN_COUNT_WORDS[SERVICE_COUNT] || String(SERVICE_COUNT);
 
 function escapeHtml(str) {
   return String(str)
@@ -310,6 +551,13 @@ const SHARED_CSS = `
 
 function renderHeader(locale = "en") {
   const isKo = locale === "ko";
+  const navServiceLinks = HUB_SERVICES.filter((s) => s.showInNav)
+    .map((s) => {
+      const href = isKo && s.hasKo ? s.koHref : s.enHref;
+      return `<a href="${href}">${escapeHtml(s.navLabel)}</a>`;
+    })
+    .join("\n        ");
+
   return `
   <header>
     <div class="container nav-bar">
@@ -318,10 +566,7 @@ function renderHeader(locale = "en") {
         <span>${isKo ? "실생활 계산기 & 데이터 인덱스" : "Precision Utility & Data Index"}</span>
       </a>
       <nav class="nav-links">
-        <a href="/specmatrix-global/${isKo ? "ko" : "en"}">SpecMatrix</a>
-        <a href="/wattcheck-global/${isKo ? "ko" : "en"}">WattCheck</a>
-        <a href="/worthmove-global/${isKo ? "ko" : "en"}">WorthMove</a>
-        <a href="/puregram-global/${isKo ? "ko" : "en"}">PureGram</a>
+        ${navServiceLinks}
         <a href="/about.html">${isKo ? "소개 및 검증원칙" : "About"}</a>
         <a href="/privacy.html">${isKo ? "개인정보처리방침" : "Privacy"}</a>
         <div class="lang-pill" aria-label="Language Switcher">
@@ -339,7 +584,7 @@ function renderFooter(locale = "en") {
   <footer>
     <div class="container footer-inner">
       <div>
-        <strong>${isKo ? "Precision Web Calculators & Consumer Data Index" : "Precision Web Calculators & Consumer Data Index"}</strong>
+        <strong>Precision Web Calculators & Consumer Data Index</strong>
         <p style="margin-top:4px;font-size:0.82rem;">
           ${
             isKo
@@ -359,6 +604,35 @@ function renderFooter(locale = "en") {
   </footer>`;
 }
 
+function renderServiceCard(service, locale) {
+  const isKo = locale === "ko";
+  const copy = isKo ? service.ko : service.en;
+  const primaryHref = isKo && service.hasKo ? service.koHref : service.enHref;
+  const secondaryHref = isKo ? service.enHref : service.koHref;
+  const borderAttr = service.featuredBorder ? ' style="border-color:#93c5fd;"' : "";
+  const featureItems = copy.featuresHtml
+    .map((item) => `            <li>${item}</li>`)
+    .join("\n");
+  const secondaryBtn =
+    service.hasKo && copy.secondaryCta
+      ? `\n          <a class="btn btn-secondary" href="${secondaryHref}">${escapeHtml(copy.secondaryCta)}</a>`
+      : "";
+
+  return `      <article class="card"${borderAttr}>
+        <div>
+          <span class="tag ${service.tagClass}">${escapeHtml(copy.tag)}</span>
+          <h2>${escapeHtml(copy.title)}</h2>
+          <p>${escapeHtml(copy.description)}</p>
+          <ul class="feature-list">
+${featureItems}
+          </ul>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="${primaryHref}">${escapeHtml(copy.primaryCta)}</a>${secondaryBtn}
+        </div>
+      </article>`;
+}
+
 function buildHomeEn() {
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -366,34 +640,14 @@ function buildHomeEn() {
     name: "Precision Utility & Consumer Data Index",
     url: `${SITE_URL}/`,
     inLanguage: ["en", "ko"],
-    hasPart: [
-      {
-        "@type": "WebApplication",
-        name: "Pin2Pin Global — Datasheet-Verified Semiconductor Pinout & Cross-Reference DB",
-        url: `${SITE_URL}/pin2pin-global/en/`,
-      },
-      {
-        "@type": "WebApplication",
-        name: "SpecMatrix Global — Evidence-Anchored Product Spec Matrices (WattCheck · PureGram · CycleGear)",
-        url: `${SITE_URL}/specmatrix-global/en`,
-      },
-      {
-        "@type": "WebApplication",
-        name: "WattCheck — Airline Power Bank Wh Rules & Device Charge Sizer",
-        url: `${SITE_URL}/wattcheck-global/en`,
-      },
-      {
-        "@type": "WebApplication",
-        name: "WorthMove — True Hourly Wage & RTO vs Remote Calculator",
-        url: `${SITE_URL}/worthmove-global/en`,
-      },
-      {
-        "@type": "WebApplication",
-        name: "PureGram — Supplement Purity & Cost Per Active Gram Index",
-        url: `${SITE_URL}/puregram-global/en`,
-      },
-    ],
+    hasPart: HUB_SERVICES.map((service) => ({
+      "@type": "WebApplication",
+      name: service.jsonLdName,
+      url: service.jsonLdUrl,
+    })),
   });
+
+  const cardsHtml = HUB_SERVICES.map((s) => renderServiceCard(s, "en")).join("\n\n");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -413,96 +667,14 @@ function buildHomeEn() {
   <main class="container">
     <section class="hero">
       <span class="eyebrow">1,290+ Bilingual Engineering Guides, Spec Matrices &amp; IC Cross-Ref Tools</span>
-      <h1>Transparent Math for Travel Safety, Career Decisions, Gear & Daily Nutrition</h1>
+      <h1>Transparent Math for Travel Safety, Career Decisions, Gear &amp; Daily Nutrition</h1>
       <p>
-        Zero paywalls, zero sign-ups, and zero guesswork. Explore four specialized calculation &amp; evidence-anchored comparison engines audited against 2026 regulatory rules, tax brackets, manufacturer spec sheets, and verified nutrition labels.
+        Zero paywalls, zero sign-ups, and zero guesswork. Explore ${SERVICE_COUNT_EN} specialized calculation &amp; evidence-anchored comparison engines audited against 2026 regulatory rules, tax brackets, manufacturer spec sheets, and verified nutrition labels.
       </p>
     </section>
 
     <section class="grid" aria-label="Web Applications">
-      <article class="card" style="border-color:#93c5fd;">
-        <div>
-          <span class="tag tag-blue">NEW · Evidence-Anchored Lab · 200+ Pages</span>
-          <h2>SpecMatrix Global (스펙매트릭스)</h2>
-          <p>Model-by-model verified specification matrices, 1:1 weighted VS simulators, and live calculators spanning 60 audited SKUs across power banks/GaN, endurance gels &amp; road cycling gear.</p>
-          <ul class="feature-list">
-            <li><a href="/specmatrix-global/en/wattcheck/matrix/airlines-30">30-Airline Battery Rules &amp; USB-PD Multi-Port Matrix (25 SKUs)</a></li>
-            <li><a href="/specmatrix-global/en/puregram/matrix/energy-gels">Endurance Energy Gels &amp; Creatine True Cost per Active Gram (20 SKUs)</a></li>
-            <li><a href="/specmatrix-global/en/cyclegear/matrix/power-meters">Road Cycling Power Meters, GPS &amp; Hookless Tire Safety Matrix (15 SKUs)</a></li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/specmatrix-global/en">Open SpecMatrix (EN) →</a>
-          <a class="btn btn-secondary" href="/specmatrix-global/ko">한국어</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-emerald">B2B Electronics · 200+ Pages</span>
-          <h2>Pin2Pin Global (Semiconductor Cross-Ref)</h2>
-          <p>Official PDF datasheet &amp; 300 DPI pinout-verified replacement cross-reference covering 50 iconic LDOs, DC-DC buck/boost ICs, and op-amps with live thermal &amp; ripple calculators.</p>
-          <ul class="feature-list">
-            <li>85 head-to-head IC comparisons &amp; 50 drop-in alternative matrices</li>
-            <li>21 crisp SVG package pinouts (SOT-23, SOIC-8, TO-252, SOT-223)</li>
-            <li>Interactive LDO Thermal, DC-DC Ripple &amp; Op-Amp GBWP calculators</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/pin2pin-global/en/">Open Pin2Pin (EN) →</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-blue">Aviation & Electronics · 190+ Guides</span>
-          <h2>WattCheck (와트체크)</h2>
-          <p>Instant bidirectional mAh ↔ Wh ↔ kWh converter, 2026 airline carry-on lithium battery compliance checker, and real-world 82% DC-DC USB-C PD device charge estimator.</p>
-          <ul class="feature-list">
-            <li>30 global & Korean airline carry-on rules (TSA/FAA, Korean Air, Emirates, ANA)</li>
-            <li>40 smartphones, laptops, handheld consoles, drones & CPAP battery specs</li>
-            <li>2025–2026 Korea MOLIT zip-lock pouch & overhead bin safety checklist</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/wattcheck-global/en">Open WattCheck (EN) →</a>
-          <a class="btn btn-secondary" href="/wattcheck-global/ko">한국어</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-emerald">Personal Finance & Career · 326+ Guides</span>
-          <h2>WorthMove (이직손익판독기)</h2>
-          <p>Side-by-side True Hourly Wage & Return-to-Office (RTO) break-even calculator with progressive US/Global & 2026 Korean 4-major-insurance after-tax take-home engines.</p>
-          <ul class="feature-list">
-            <li>Computes net hourly pay after commute hours, transit/fuel drain & unpaid OT</li>
-            <li>Binary-search Break-Even Offer Solver + downloadable PNG thermal receipt</li>
-            <li>172 salary tables, 48 RTO showdowns & 36 major commuter corridor analyses</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/worthmove-global/en">Open WorthMove (EN) →</a>
-          <a class="btn btn-secondary" href="/worthmove-global/ko">한국어</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-amber">Health & Supplement Value · 342+ Guides</span>
-          <h2>PureGram (순수그램 가성비 사전)</h2>
-          <p>Filler-tax auditor & live sortable leaderboard ranking protein powders, creatine, omega-3 (pure EPA+DHA), and electrolytes strictly by verified cost per active gram.</p>
-          <ul class="feature-list">
-            <li>48 bestselling global & Korean supplements audited for active-ingredient purity %</li>
-            <li>228 head-to-head 1v1 comparison pages across 6 supplement categories</li>
-            <li>Omega-3 ranked by combined pure EPA+DHA mg—never raw fish oil weight</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/puregram-global/en">Open PureGram (EN) →</a>
-          <a class="btn btn-secondary" href="/puregram-global/ko">한국어</a>
-        </div>
-      </article>
+${cardsHtml}
     </section>
 
     <section class="info-section">
@@ -511,7 +683,7 @@ function buildHomeEn() {
         Marketing labels routinely obscure the real numbers consumers need: power banks advertise mAh at 3.7V while airlines enforce Watt-hours (Wh) and voltage step-up consumes ~18% energy; job offers headline gross salary while ignoring 500+ annual hours lost to commuting; supplement tubs highlight total weight while hiding 20–45% non-active fillers.
       </p>
       <p>
-        Every tool hosted on this hub runs 100% client-side in your browser with open, inspectable formulas and full bilingual support in English and Korean. Read our <a href="/about.html">Methodology & Editorial Standards</a> or review our <a href="/privacy.html">Privacy & Cookie Policy</a>.
+        Every tool hosted on this hub runs 100% client-side in your browser with open, inspectable formulas and full bilingual support in English and Korean. Read our <a href="/about.html">Methodology &amp; Editorial Standards</a> or review our <a href="/privacy.html">Privacy &amp; Cookie Policy</a>.
       </p>
     </section>
   </main>
@@ -521,6 +693,8 @@ function buildHomeEn() {
 }
 
 function buildHomeKo() {
+  const cardsHtml = HUB_SERVICES.map((s) => renderServiceCard(s, "ko")).join("\n\n");
+
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -540,94 +714,12 @@ function buildHomeKo() {
       <span class="eyebrow">1,290+ 한·영 정밀 계산기 · 실제품 스펙 매트릭스 · 반도체 대체 DB 수록</span>
       <h1>출국 준비, 연봉·이직, 영양제, 로드사이클 기어까지 숫자로 정확하게 검증하세요</h1>
       <p>
-        회원가입 없이 브라우저에서 즉시 작동하는 4대 생활·장비 엔지니어링 계산기 및 실데이터 비교 매트릭스 컬렉션입니다. 2026년 최신 항공 안전 규정, 세법·4대보험 요율, 공식 스펙시트와 영양성분표를 반영했습니다.
+        회원가입 없이 브라우저에서 즉시 작동하는 ${SERVICE_COUNT}대 생활·장비 엔지니어링 계산기 및 실데이터 비교 매트릭스 컬렉션입니다. 2026년 최신 항공 안전 규정, 세법·4대보험 요율, 공식 스펙시트와 영양성분표를 반영했습니다.
       </p>
     </section>
 
     <section class="grid" aria-label="서비스 목록">
-      <article class="card" style="border-color:#93c5fd;">
-        <div>
-          <span class="tag tag-blue">NEW · 실제품 스펙 검증 매트릭스 · 200+ 페이지</span>
-          <h2>스펙매트릭스 (SpecMatrix Global)</h2>
-          <p>공식 스펙시트·영양성분표·항공사 규정 원문에 고정된 60개 실제품 정밀 프로파일, 1:1 가중치 VS 시뮬레이터 및 버티컬 전용 인터랙티브 계산기를 제공합니다.</p>
-          <ul class="feature-list">
-            <li><a href="/specmatrix-global/ko/wattcheck/matrix/airlines-30">최신 GaN·보조배터리 25종 × 30개 항공사 국토부 2026 기내반입 매트릭스</a></li>
-            <li><a href="/specmatrix-global/ko/puregram/matrix/energy-gels">지구력 에너지젤·전해질·크레아틴 20종 순수 유효성분 실단가 계산기</a></li>
-            <li><a href="/specmatrix-global/ko/cyclegear/matrix/power-meters">로드사이클 파워미터·GPS·후크리스 타이어 15종 호환성·안전 매트릭스</a></li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/specmatrix-global/ko">스펙매트릭스 열기 (한국어) →</a>
-          <a class="btn btn-secondary" href="/specmatrix-global/en">EN</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-emerald">HW 엔지니어링 · 200+ 페이지 (EN)</span>
-          <h2>Pin2Pin Global (반도체 대체·핀아웃 DB)</h2>
-          <p>공식 제조사 PDF 데이터시트와 300 DPI 핀아웃 검증 기반 LDO·DC-DC·Op-Amp 50종 대체품 매트릭스 및 열·리플·GBWP 계산기를 제공합니다.</p>
-          <ul class="feature-list">
-            <li>85쌍 IC 1:1 비교 &amp; 50종 드롭인 대체품 매트릭스</li>
-            <li>SOT-23·SOIC-8·TO-252 등 21종 고해상도 패키지 핀아웃 SVG</li>
-            <li>LDO 열 설계 · DC-DC 리플 · Op-Amp GBWP 실시간 계산기</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/pin2pin-global/en/">Pin2Pin 열기 (EN) →</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-blue">항공·배터리 안전 · 190+ 가이드</span>
-          <h2>와트체크 (WattCheck)</h2>
-          <p>mAh ↔ Wh ↔ kWh 양방향 변환기 및 2026 국토교통부·전 세계 항공사 기내반입 가능 여부 즉시 판정 도구입니다.</p>
-          <ul class="feature-list">
-            <li>대한항공·아시아나·제주항공·진에어·티웨이 등 30개 항공사 규정 수록</li>
-            <li>아이폰·갤럭시·맥북·스팀덱·드론 등 40종 실사용 완충 횟수 계산</li>
-            <li>기내 선반 보관 금지 & 투명 지퍼백·절연테이프 필수 체크리스트</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/wattcheck-global/ko">와트체크 열기 (한국어) →</a>
-          <a class="btn btn-secondary" href="/wattcheck-global/en">EN</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-emerald">연봉·커리어 금융 · 326+ 가이드</span>
-          <h2>이직손익판독기 (WorthMove)</h2>
-          <p>2026년 4대보험·소득세 실수령액과 왕복 통근 시간·교통비·야근을 반영해 '내 진짜 시급'과 '이직 본전 연봉'을 계산합니다.</p>
-          <ul class="feature-list">
-            <li>수원↔강남, 안양↔판교, 김포↔여의도 등 36개 주요 통근 노선 분석</li>
-            <li>3,000만~1.5억원 연봉별 실수령액표 및 통근시간별 실질 시급 비교</li>
-            <li>커뮤니티·단톡방 공유용 감열지 영수증 PNG 이미지 즉시 저장</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/worthmove-global/ko">이직손익판독기 열기 →</a>
-          <a class="btn btn-secondary" href="/worthmove-global/en">EN</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag tag-amber">영양제·프로틴 가성비 · 342+ 가이드</span>
-          <h2>순수그램 가성비 사전 (PureGram)</h2>
-          <p>통 가격에 숨은 부형제 거품을 걷어내고 순수 단백질 10g, 순수 EPA+DHA 1000mg, 크레아틴 5g당 진짜 단가로 순위를 매깁니다.</p>
-          <ul class="feature-list">
-            <li>국내외 인기 보충제·영양제·닭가슴살·프로틴음료 48종 정밀 분석</li>
-            <li>동일 카테고리 인기 제품 간 1:1 순도·가성비 맞대결 228페이지</li>
-            <li>오메가3 어유 총량이 아닌 순수 EPA+DHA 합산 함량 기준 랭킹</li>
-          </ul>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/puregram-global/ko">순수그램 열기 (한국어) →</a>
-          <a class="btn btn-secondary" href="/puregram-global/en">EN</a>
-        </div>
-      </article>
+${cardsHtml}
     </section>
 
     <section class="info-section">
@@ -659,33 +751,33 @@ function buildAboutPage() {
   ${renderHeader("en")}
   <main class="container" style="padding-top:42px;">
     <article class="info-section">
-      <h2>About & Engineering Methodology (사이트 소개 및 산출 원칙)</h2>
+      <h2>About &amp; Engineering Methodology (사이트 소개 및 산출 원칙)</h2>
       <p>
-        Welcome to the Precision Consumer Utility Index (<strong>kbu3986.github.io</strong>). We build fast, bilingual (English & Korean) calculation tools that turn opaque regulatory tables, tax formulas, and nutrition labels into clear, actionable numbers.
+        Welcome to the Precision Consumer Utility Index (<strong>kbu3986.github.io</strong>). We build fast, bilingual (English &amp; Korean) calculation tools that turn opaque regulatory tables, tax formulas, and nutrition labels into clear, actionable numbers.
       </p>
 
-      <h3>1. WattCheck — Aviation Battery Wh & DC-DC Efficiency Model</h3>
+      <h3>1. WattCheck — Aviation Battery Wh &amp; DC-DC Efficiency Model</h3>
       <ul>
         <li><strong>Core Formula</strong>: <code>Wh = (mAh × Nominal Voltage V) ÷ 1,000</code>, aligned with IATA Dangerous Goods Regulations (2.3.5.9), US FAA PackSafe, and South Korea MOLIT 2025–2026 cabin safety rules.</li>
         <li><strong>Real-World Usable Capacity</strong>: Accounts for DC-DC voltage conversion heat losses (default 82% net efficiency when stepping 3.7V cells up to 5V/9V/15V/20V USB-C PD).</li>
       </ul>
 
-      <h3>2. WorthMove — 2026 Net Take-Home & True Hourly Wage Engine</h3>
+      <h3>2. WorthMove — 2026 Net Take-Home &amp; True Hourly Wage Engine</h3>
       <ul>
-        <li><strong>Global & US Tax Model</strong>: Incorporates 2026 standard deductions, progressive federal brackets, FICA (Social Security wage-base cap + Medicare), and state/country presets.</li>
+        <li><strong>Global &amp; US Tax Model</strong>: Incorporates 2026 standard deductions, progressive federal brackets, FICA (Social Security wage-base cap + Medicare), and state/country presets.</li>
         <li><strong>Korean Statutory Payroll Model (2026)</strong>: Computes National Pension (국민연금), Health Insurance (건강보험), Long-Term Care (장기요양보험), Employment Insurance (고용보험), and progressive Earned Income + Local Income Tax after non-taxable meal allowances.</li>
         <li><strong>True Hourly Formula</strong>: Divides annual net pay minus annual commute out-of-pocket expenses by total annual hours committed (work hours + round-trip commute hours + unpaid overtime).</li>
       </ul>
 
-      <h3>3. PureGram — Active Ingredient Purity & Cost-Per-Gram Audit</h3>
+      <h3>3. PureGram — Active Ingredient Purity &amp; Cost-Per-Gram Audit</h3>
       <ul>
         <li><strong>Purity Ratio</strong>: <code>(Pure Active Grams per Serving ÷ Total Serving Weight) × 100</code>, exposing non-active excipients, gums, maltodextrin, or non-EPA/DHA carrier oils.</li>
         <li><strong>Omega-3 Standard</strong>: Evaluates strictly by combined pure <code>EPA + DHA (mg)</code> per softgel—never raw fish oil weight.</li>
       </ul>
 
-      <h3>4. 한국어 안내 (Editorial Independence & Contact)</h3>
+      <h3>4. 한국어 안내 (Editorial Independence &amp; Contact)</h3>
       <p>
-        본 사이트에 수록된 와트체크(WattCheck), 이직손익판독기(WorthMove), 순수그램(PureGram)은 공식 공공기관 고시 자료 및 제조사 공개 스펙을 바탕으로 독립적으로 제작되었습니다. 데이터 오류 제보나 문의 사항은 GitHub 저장소 이슈 트래커(<a href="https://github.com/kbu3986" rel="noopener noreferrer" target="_blank">github.com/kbu3986</a>)를 통해 접수하실 수 있습니다.
+        본 사이트에 수록된 와트체크(WattCheck), 이직손익판독기(WorthMove), 순수그램(PureGram)은 공식 공공기관 고시 자료 및 제조사 공개 스펙을 바탕으로 독립적으로 제작되었습니다. 데이터 오류 제보나 문의 사항은 GitHub 저장소 이슈 트래커(<a href="${ISSUES_URL}" rel="noopener noreferrer" target="_blank">github.com/kbu3986/kbu3986.github.io/issues</a>)를 통해 접수하실 수 있습니다.
       </p>
     </article>
   </main>
@@ -711,7 +803,7 @@ function buildPrivacyPage() {
   ${renderHeader("en")}
   <main class="container" style="padding-top:42px;">
     <article class="info-section">
-      <h2>Privacy Policy & Disclosures (개인정보처리방침 및 제휴·광고 고지)</h2>
+      <h2>Privacy Policy &amp; Disclosures (개인정보처리방침 및 제휴·광고 고지)</h2>
       <p><strong>Effective Date / 시행일:</strong> November 20, 2026</p>
 
       <h3>1. Zero Server-Side Personal Data Collection</h3>
@@ -719,16 +811,16 @@ function buildPrivacyPage() {
         All calculator inputs across WattCheck, WorthMove, and PureGram (such as battery capacities, salary figures, commute times, or supplement prices) are processed 100% locally inside your web browser. We do not require account registration and do not store personal financial or health inputs on any database.
       </p>
 
-      <h3>2. Google AdSense & DoubleClick DART Cookies</h3>
+      <h3>2. Google AdSense &amp; DoubleClick DART Cookies</h3>
       <ul>
         <li>Third-party vendors, including Google, use cookies (such as the DoubleClick DART cookie) to serve ads based on a user's prior visits to this website or other websites on the internet.</li>
         <li>Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visit to our sites and/or other sites on the Internet.</li>
         <li>Users may opt out of personalized advertising at any time by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings (adssettings.google.com)</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
       </ul>
 
-      <h3>3. Affiliate Program Disclosures (FTC & 한국 공정거래위원회 표시광고법 준수)</h3>
+      <h3>3. Affiliate Program Disclosures (FTC &amp; 한국 공정거래위원회 표시광고법 준수)</h3>
       <ul>
-        <li><strong>Amazon Associates Disclosure (EN):</strong> As an Amazon Associate and iHerb rewards partner, our sites earn from qualifying purchases made through outbound product links marked with <code>rel="sponsored nofollow"</code>, at no additional cost to you.</li>
+        <li><strong>Amazon Associates Disclosure (EN):</strong> As an Amazon Associate, our sites earn from qualifying purchases made through outbound product links marked with <code>rel="sponsored nofollow"</code>, at no additional cost to you.</li>
         <li><strong>쿠팡 파트너스 활동 고지 (KO):</strong> 한국어 페이지 내 쿠팡 상품 검색 및 추천 링크는 쿠팡 파트너스 활동의 일환으로 제공되며, 이에 따른 일정액의 수수료를 제공받습니다. 구매자의 결제 금액에는 어떠한 추가 비용도 발생하지 않습니다.</li>
       </ul>
 
@@ -736,7 +828,7 @@ function buildPrivacyPage() {
       <ul>
         <li><strong>개인정보의 수집 및 보유:</strong> 당사는 회원가입 절차를 운영하지 않으며, 사용자가 계산기에 입력하는 연봉·통근시간·배터리 용량 등 모든 데이터는 사용자의 브라우저 메모리에서만 처리되고 서버로 전송·저장되지 않습니다.</li>
         <li><strong>쿠키(Cookie) 및 맞춤형 광고 거부권:</strong> 본 사이트는 Google AdSense 등 제3자 광고 서비스를 게재할 수 있으며, 사용자는 브라우저 쿠키 차단 설정 또는 <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">구글 광고 설정</a>을 통해 맞춤형 광고 쿠키 사용을 언제든지 거부할 수 있습니다.</li>
-        <li><strong>문의처:</strong> 개인정보 및 정책 관련 문의는 공식 GitHub 채널(<a href="https://github.com/kbu3986" target="_blank" rel="noopener noreferrer">github.com/kbu3986</a>)을 통해 접수하실 수 있습니다.</li>
+        <li><strong>문의처:</strong> 개인정보 및 정책 관련 문의는 공식 GitHub 채널(<a href="${ISSUES_URL}" target="_blank" rel="noopener noreferrer">github.com/kbu3986/kbu3986.github.io/issues</a>)을 통해 접수하실 수 있습니다.</li>
       </ul>
     </article>
   </main>
@@ -775,19 +867,7 @@ function buildSitemapIndexXml() {
   const now = new Date().toISOString();
   const sitemaps = [
     `${SITE_URL}/sitemap.xml`,
-    `${SITE_URL}/wattcheck-global/sitemap.xml`,
-    `${SITE_URL}/worthmove-global/sitemap.xml`,
-    `${SITE_URL}/puregram-global/sitemap.xml`,
-    `${SITE_URL}/pin2pin-global/sitemap.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-core.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-wattcheck-en.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-wattcheck-ko.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-puregram-en.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-puregram-ko.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-cyclegear-en.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-cyclegear-ko.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-hometech-en.xml`,
-    `${SITE_URL}/specmatrix-global/sitemap-hometech-ko.xml`,
+    ...HUB_SERVICES.flatMap((service) => service.sitemaps),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -804,16 +884,18 @@ ${sitemaps
 }
 
 function buildRobotsTxt() {
+  const sitemapLines = [
+    `${SITE_URL}/sitemap-index.xml`,
+    `${SITE_URL}/sitemap.xml`,
+    ...HUB_SERVICES.map((service) => service.robotsSitemap),
+  ]
+    .map((loc) => `Sitemap: ${loc}`)
+    .join("\n");
+
   return `User-agent: *
 Allow: /
 
-Sitemap: ${SITE_URL}/sitemap-index.xml
-Sitemap: ${SITE_URL}/sitemap.xml
-Sitemap: ${SITE_URL}/wattcheck-global/sitemap.xml
-Sitemap: ${SITE_URL}/worthmove-global/sitemap.xml
-Sitemap: ${SITE_URL}/puregram-global/sitemap.xml
-Sitemap: ${SITE_URL}/pin2pin-global/sitemap.xml
-Sitemap: ${SITE_URL}/specmatrix-global/sitemap-index.xml
+${sitemapLines}
 `;
 }
 
@@ -854,4 +936,4 @@ if (adsensePubId) {
   console.log(`[site0-hub] NEXT_PUBLIC_ADSENSE_ID not set — skipped ads.txt (will generate automatically once configured).`);
 }
 
-console.log(`[site0-hub] Static build complete -> ${OUT}`);
+console.log(`[site0-hub] Static build complete (${SERVICE_COUNT} services) -> ${OUT}`);

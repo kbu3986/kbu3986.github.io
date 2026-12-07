@@ -320,7 +320,7 @@ export default async function MahDetailPage({
         </div>
       </section>
 
-      <AdBanner locale={locale} slot="4101" />
+      <AdBanner locale={locale} />
 
       {/* Pre-filled Interactive Bidirectional Calculator */}
       <section className="mt-8">

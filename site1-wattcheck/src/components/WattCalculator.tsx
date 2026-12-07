@@ -34,6 +34,7 @@ interface WattCalculatorProps {
   initialVoltage?: number;
   highlightDeviceSlug?: string;
   isKoreanAirline?: boolean;
+  allows100To160Wh?: boolean;
   requiredWattsHint?: number;
   showEstimator?: boolean;
   showAffiliate?: boolean;
@@ -47,6 +48,7 @@ export default function WattCalculator({
   initialVoltage = 3.7,
   highlightDeviceSlug,
   isKoreanAirline = false,
+  allows100To160Wh = true,
   requiredWattsHint = 45,
   showEstimator = true,
   showAffiliate = true,
@@ -67,7 +69,25 @@ export default function WattCalculator({
   const voltage = Math.max(0.1, Number(voltageStr) || 3.7);
   const wh = Math.max(0, Number(whStr) || 0);
   const netUsableWh = calculateNetUsableWh(wh, efficiency);
-  const safetyTier = getCabinSafetyTier(wh);
+  const safetyTier = getCabinSafetyTier(wh, allows100To160Wh);
+  const isStrictCarrierOver100Ban = !allows100To160Wh && wh > 100 && wh <= 160;
+  const verdictCopy = isStrictCarrierOver100Ban
+    ? locale === "ko"
+      ? {
+          badge: "항공사 반입 불가 (100Wh 초과 전면 금지)",
+          title: "이 항공사는 100Wh 초과 보조배터리 반입을 허용하지 않습니다",
+          desc: "일반 IATA 기준(100~160Wh 승인)과 달리 해당 항공사는 100Wh 초과 배터리의 기내·위탁 반입을 전면 금지합니다. 99.9Wh 이하 제품을 준비하세요.",
+          piecesGlobal: "해당 항공사 규정: 100Wh 초과 배터리 0개 허용 (승인 예외 없음)",
+          piecesKorea: "대안: 27,000mAh (99.9Wh) 이하 규격으로 교체 권장",
+        }
+      : {
+          badge: "PROHIBITED ON THIS CARRIER (> 100 Wh Banned)",
+          title: "This Airline Does Not Permit Power Banks Over 100 Wh",
+          desc: "Unlike standard IATA 100–160 Wh counter-approval bands, this carrier strictly prohibits power banks exceeding 100 Wh in both cabin and checked luggage. Downsize to a ≤99.9 Wh pack.",
+          piecesGlobal: "Carrier Policy: 0 pieces >100 Wh permitted (no counter approval)",
+          piecesKorea: "Recommended swap: 27,000 mAh (≤99.9 Wh) carry-on power bank",
+        }
+    : dict.verdict[safetyTier];
 
   function handleMahChange(raw: string) {
     setMahStr(raw);
@@ -414,13 +434,13 @@ export default function WattCalculator({
                     }`}
                   >
                     <Plane className="h-3 w-3" />
-                    {dict.verdict[safetyTier].badge}
+                    {verdictCopy.badge}
                   </span>
                   <h3 className="mt-2 text-lg font-extrabold text-slate-900 sm:text-xl">
-                    {dict.verdict[safetyTier].title}
+                    {verdictCopy.title}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                    {dict.verdict[safetyTier].desc}
+                    {verdictCopy.desc}
                   </p>
                 </div>
               </div>
@@ -474,7 +494,9 @@ export default function WattCalculator({
               </div>
               <div className="mt-1 flex justify-between font-mono text-[11px] font-bold text-slate-600">
                 <span>0 Wh</span>
-                <span className="text-emerald-800">100 Wh (No-Approval Limit)</span>
+                <span className={allows100To160Wh ? "text-emerald-800" : "text-rose-800"}>
+                  {allows100To160Wh ? "100 Wh (No-Approval Limit)" : "100 Wh (Carrier Max Ban)"}
+                </span>
                 <span className="text-rose-800">160 Wh (Ban)</span>
                 <span>200+ Wh</span>
               </div>
@@ -482,10 +504,10 @@ export default function WattCalculator({
 
             <div className="mt-4 grid grid-cols-1 gap-2 text-xs font-semibold sm:grid-cols-2">
               <div className="rounded-lg bg-white/80 px-3 py-2 text-slate-800">
-                • {dict.verdict[safetyTier].piecesGlobal}
+                • {verdictCopy.piecesGlobal}
               </div>
               <div className="rounded-lg bg-white/80 px-3 py-2 text-slate-800">
-                • {dict.verdict[safetyTier].piecesKorea}
+                • {verdictCopy.piecesKorea}
               </div>
             </div>
 

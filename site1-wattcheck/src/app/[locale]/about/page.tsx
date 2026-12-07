@@ -76,7 +76,7 @@ export default async function AboutPage({
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "editorial & technical support",
-        email: "editorial@wattcheck-global.org",
+        url: "https://github.com/kbu3986/kbu3986.github.io/issues",
         availableLanguage: ["English", "Korean"],
       },
     },
@@ -186,23 +186,14 @@ export default async function AboutPage({
           </p>
           <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 text-sm space-y-1">
             <div>
-              <strong>Email:</strong>{" "}
-              <a
-                href="mailto:editorial@wattcheck-global.org"
-                className="font-mono text-blue-700 underline"
-              >
-                editorial@wattcheck-global.org
-              </a>
-            </div>
-            <div>
               <strong>GitHub Issue Tracker:</strong>{" "}
               <a
-                href="https://github.com/kbu3986/wattcheck-global/issues"
+                href="https://github.com/kbu3986/kbu3986.github.io/issues"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-700 underline"
               >
-                github.com/kbu3986/wattcheck-global/issues
+                github.com/kbu3986/kbu3986.github.io/issues
               </a>
             </div>
           </div>

@@ -29,7 +29,9 @@ export function AffiliateCards({ locale, category }: AffiliateCardsProps) {
     .sort((a, b) => {
       const mA = isKo ? a.metricsKrw : a.metricsUsd;
       const mB = isKo ? b.metricsKrw : b.metricsUsd;
-      return mA.costPerBenchmarkUnit - mB.costPerBenchmarkUnit;
+      return category
+        ? mA.costPerBenchmarkUnit - mB.costPerBenchmarkUnit
+        : mA.costPerPureGram - mB.costPerPureGram;
     })
     .slice(0, 3);
 
@@ -107,10 +109,21 @@ export function AffiliateCards({ locale, category }: AffiliateCardsProps) {
                   {prod.brand[locale]} — {prod.name[locale]}
                 </Link>
                 <div className="mt-2 text-lg font-black text-emerald-700">
-                  {formatCurrency(m.costPerBenchmarkUnit, currency, "unit")}
-                  <span className="ml-1 text-[11px] font-normal text-slate-500">
-                    / {cat.benchmarkLabel[locale]}
-                  </span>
+                  {category ? (
+                    <>
+                      {formatCurrency(m.costPerBenchmarkUnit, currency, "unit")}
+                      <span className="ml-1 text-[11px] font-normal text-slate-500">
+                        / {cat.benchmarkLabel[locale]}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      {formatCurrency(m.costPerPureGram, currency, "unit")}
+                      <span className="ml-1 text-[11px] font-normal text-slate-500">
+                        / {isKo ? "순수 1g" : "1g Pure"} ({formatCurrency(m.costPerBenchmarkUnit, currency, "unit")} / {cat.benchmarkLabel[locale]})
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
 

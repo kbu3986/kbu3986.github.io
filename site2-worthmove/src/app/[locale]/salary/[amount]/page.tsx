@@ -10,6 +10,7 @@ import {
   evaluateJob,
   formatCurrency,
   formatHourly,
+  KR_STATUTORY_RATES_2026,
   solveBreakEvenOfferGross,
   type GlobalTaxPresetId,
 } from "@/lib/calculator";
@@ -372,25 +373,33 @@ export default async function SalaryBracketPage({
                 </dd>
               </div>
               <div className="flex justify-between py-2.5">
-                <dt className="text-slate-600">국민연금 (4.75%)</dt>
+                <dt className="text-slate-600">
+                  국민연금 ({KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%)
+                </dt>
                 <dd className="font-semibold text-rose-700">
                   -{formatCurrency(koTax.nationalPensionMonthly, "ko")}
                 </dd>
               </div>
               <div className="flex justify-between py-2.5">
-                <dt className="text-slate-600">건강보험 (3.545%)</dt>
+                <dt className="text-slate-600">
+                  건강보험 ({KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%)
+                </dt>
                 <dd className="font-semibold text-rose-700">
                   -{formatCurrency(koTax.healthInsuranceMonthly, "ko")}
                 </dd>
               </div>
               <div className="flex justify-between py-2.5">
-                <dt className="text-slate-600">장기요양보험 (12.95%)</dt>
+                <dt className="text-slate-600">
+                  장기요양보험 ({KR_STATUTORY_RATES_2026.longTermCareOfHealthPct}%)
+                </dt>
                 <dd className="font-semibold text-rose-700">
                   -{formatCurrency(koTax.longTermCareMonthly, "ko")}
                 </dd>
               </div>
               <div className="flex justify-between py-2.5">
-                <dt className="text-slate-600">고용보험 (0.9%)</dt>
+                <dt className="text-slate-600">
+                  고용보험 ({KR_STATUTORY_RATES_2026.employmentInsuranceEmployeePct}%)
+                </dt>
                 <dd className="font-semibold text-rose-700">
                   -{formatCurrency(koTax.employmentInsuranceMonthly, "ko")}
                 </dd>
@@ -479,10 +488,16 @@ export default async function SalaryBracketPage({
                   </div>
                   <div className="text-right">
                     <p className="font-extrabold text-emerald-700">
-                      {formatCurrency(row.tax.monthlyNet, "en")}/mo
+                      {formatCurrency(row.tax.monthlyNet, "en", {
+                        taxPreset: row.id,
+                      })}
+                      /mo
                     </p>
                     <p className="text-xs text-slate-500">
-                      {formatCurrency(row.tax.annualNet, "en")}/yr
+                      {formatCurrency(row.tax.annualNet, "en", {
+                        taxPreset: row.id,
+                      })}
+                      /yr
                     </p>
                   </div>
                 </div>

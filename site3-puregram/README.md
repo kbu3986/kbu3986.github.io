@@ -13,10 +13,10 @@ PureGram exposes the **Supplement Filler Tax** across 6 high-frequency repeat-pu
 - **340+ Total Prerendered Static Pages (SSG)** with full `hreflang` alternates, JSON-LD (`WebApplication`, `ItemList`, `Product`, `FAQPage`), `sitemap.xml`, and `robots.txt`.
 
 ## Environment Variables (Optional)
-- `NEXT_PUBLIC_SITE_URL` — Canonical base URL (defaults to `https://puregram.vercel.app`)
+- `NEXT_PUBLIC_SITE_URL` — Canonical base URL (defaults to `https://kbu3986.github.io/puregram-global`)
 - `NEXT_PUBLIC_ADSENSE_ID` — Google AdSense publisher ID (e.g. `ca-pub-xxxxxxxxxxxxxxxx`)
-- `NEXT_PUBLIC_AMAZON_TAG` — Amazon Associates tracking tag
-- `NEXT_PUBLIC_IHERB_CODE` — iHerb rewards/partner code
+- `NEXT_PUBLIC_AMAZON_TAG` — Amazon Associates tracking tag (defaults to `kbu3986-20`)
+- `NEXT_PUBLIC_COUPANG_PARTNERS_ID` — Coupang Partners tracking ID (e.g. `AF2200875`)
 - `NEXT_PUBLIC_COUPANG_SUBID` — Coupang Partners subId
 
 ## Commands

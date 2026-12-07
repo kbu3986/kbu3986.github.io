@@ -133,13 +133,13 @@ export default async function PrivacyPolicyPage({
 
             <section className="space-y-2">
               <h2 className="text-lg font-extrabold text-slate-900">
-                3. 제휴 마케팅 고지 (쿠팡 파트너스 · 아마존 어소시에이트 · 아이허브)
+                3. 제휴 마케팅 고지 (쿠팡 파트너스 · 아마존 어소시에이트)
               </h2>
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 font-semibold text-slate-900">
                 {FTC_DISCLOSURE_KO}
               </div>
               <p>
-                또한 영문 및 직구 페이지의 외부 구매처 링크에는 Amazon Services LLC Associates Program 및 iHerb Rewards 제휴 링크가 포함될 수 있으며, 이용자가 해당 링크를 통해 구매할 경우 구매자에게 추가 비용 부담 없이 사이트 운영을 위한 소정의 수수료가 발생할 수 있습니다. 제휴 여부는 순수그램의 영양성분 수학 공식이나 순도(%) 랭킹 산정에 어떠한 영향도 미치지 않습니다.
+                또한 영문 및 직구 페이지의 외부 구매처 링크에는 Amazon Services LLC Associates Program 제휴 링크가 포함될 수 있으며, 이용자가 해당 링크를 통해 구매할 경우 구매자에게 추가 비용 부담 없이 사이트 운영을 위한 소정의 수수료가 발생할 수 있습니다. 제휴 여부는 순수그램의 영양성분 수학 공식이나 순도(%) 랭킹 산정에 어떠한 영향도 미치지 않습니다.
               </p>
             </section>
 
@@ -148,7 +148,7 @@ export default async function PrivacyPolicyPage({
                 4. 자동 수집 로그 및 외부 사이트 링크
               </h2>
               <p>
-                정적 호스팅(GitHub Pages / Vercel 등 CDN) 인프라 특성상 보안 및 트래픽 안정성 유지를 위해 익명화된 IP 주소, 브라우저 유형, 접속 일시 등 표준 웹 서버 로그가 처리될 수 있습니다. 외부 쇼핑몰(쿠팡, 아마존, 아이허브 등)로 이동한 이후에는 해당 쇼핑몰의 개인정보처리방침이 적용됩니다.
+                정적 호스팅(GitHub Pages / Vercel 등 CDN) 인프라 특성상 보안 및 트래픽 안정성 유지를 위해 익명화된 IP 주소, 브라우저 유형, 접속 일시 등 표준 웹 서버 로그가 처리될 수 있습니다. 외부 쇼핑몰(쿠팡, 아마존 등)로 이동한 이후에는 해당 쇼핑몰의 개인정보처리방침이 적용됩니다.
               </p>
             </section>
 
@@ -164,7 +164,16 @@ export default async function PrivacyPolicyPage({
                 >
                   서비스 소개 및 문의 안내 페이지
                 </Link>{" "}
-                또는 이메일(<code>editorial@puregram-index.org</code>)로 연락해 주시기 바랍니다.
+                또는{" "}
+                <a
+                  href="https://github.com/kbu3986/kbu3986.github.io/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-700 underline"
+                >
+                  GitHub 이슈 트래커
+                </a>
+                로 접수해 주시기 바랍니다.
               </p>
             </section>
           </>
@@ -219,7 +228,7 @@ export default async function PrivacyPolicyPage({
 
             <section className="space-y-2">
               <h2 className="text-lg font-extrabold text-slate-900">
-                3. Affiliate Programs Disclosure (Amazon Associates, iHerb & Coupang Partners)
+                3. Affiliate Programs Disclosure (Amazon Associates &amp; Coupang Partners)
               </h2>
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 font-medium text-slate-900">
                 {FTC_DISCLOSURE_EN}
@@ -231,16 +240,16 @@ export default async function PrivacyPolicyPage({
 
             <section className="space-y-2">
               <h2 className="text-lg font-extrabold text-slate-900">
-                4. Standard CDN Logs & External Retail Links
+                4. Standard CDN Logs &amp; External Retail Links
               </h2>
               <p>
-                Our static hosting infrastructure (such as GitHub Pages or Vercel CDN) processes standard non-identifying HTTP request logs (browser user-agent, referrer, timestamp, and anonymized IP) strictly for security and content delivery. Once you click an outbound retail link to Amazon, iHerb, or Coupang, your session is governed by that merchant&apos;s respective privacy policy.
+                Our static hosting infrastructure (such as GitHub Pages or Vercel CDN) processes standard non-identifying HTTP request logs (browser user-agent, referrer, timestamp, and anonymized IP) strictly for security and content delivery. Once you click an outbound retail link to Amazon or Coupang, your session is governed by that merchant&apos;s respective privacy policy.
               </p>
             </section>
 
             <section className="space-y-2">
               <h2 className="text-lg font-extrabold text-slate-900">
-                5. Contact & Policy Updates
+                5. Contact &amp; Policy Updates
               </h2>
               <p>
                 For privacy inquiries or nutrition label audit updates, please visit our{" "}
@@ -248,9 +257,18 @@ export default async function PrivacyPolicyPage({
                   href="/en/about"
                   className="font-semibold text-emerald-700 underline"
                 >
-                  About & Methodology page
+                  About &amp; Methodology page
                 </Link>{" "}
-                or email <code>editorial@puregram-index.org</code>.
+                or open an issue on{" "}
+                <a
+                  href="https://github.com/kbu3986/kbu3986.github.io/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-700 underline"
+                >
+                  github.com/kbu3986/kbu3986.github.io/issues
+                </a>
+                .
               </p>
             </section>
           </>

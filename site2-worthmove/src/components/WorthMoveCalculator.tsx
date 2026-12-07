@@ -23,7 +23,10 @@ import {
   compareJobs,
   formatCurrency,
   formatHourly,
+  getCurrencySymbolForPreset,
   GLOBAL_TAX_PRESETS,
+  isGlobalTaxPresetId,
+  KR_STATUTORY_RATES_2026,
   type GlobalTaxPresetId,
   type JobInput,
 } from "@/lib/calculator";
@@ -89,6 +92,7 @@ function parseInitialFromSearch(
       current: baseCurrent,
       offer: baseOffer,
       taxPreset: initialTaxPreset,
+      offerTaxPreset: initialTaxPreset,
       customTaxPct: 27,
     };
   }
@@ -98,6 +102,7 @@ function parseInitialFromSearch(
       current: baseCurrent,
       offer: baseOffer,
       taxPreset: initialTaxPreset,
+      offerTaxPreset: initialTaxPreset,
       customTaxPct: 27,
     };
   }
@@ -109,11 +114,14 @@ function parseInitialFromSearch(
     return Number.isFinite(parsed) ? parsed : fallback;
   };
 
-  const txRaw = sp.get("tx") as GlobalTaxPresetId | null;
-  const validTx =
-    txRaw && GLOBAL_TAX_PRESETS.some((p) => p.id === txRaw)
-      ? txRaw
-      : initialTaxPreset;
+  const txRaw = sp.get("tx");
+  const validTx: GlobalTaxPresetId = isGlobalTaxPresetId(txRaw)
+    ? txRaw
+    : initialTaxPreset;
+  const otxRaw = sp.get("otx");
+  const validOtx: GlobalTaxPresetId = isGlobalTaxPresetId(otxRaw)
+    ? otxRaw
+    : validTx;
 
   return {
     current: {
@@ -143,6 +151,7 @@ function parseInitialFromSearch(
       ),
     },
     taxPreset: validTx,
+    offerTaxPreset: validOtx,
     customTaxPct: sp.has("ct") ? num("ct", 27) : 27,
   };
 }
@@ -208,6 +217,9 @@ function WorthMoveCalculatorInner({
   const [taxPreset, setTaxPreset] = useState<GlobalTaxPresetId>(
     hydrated.taxPreset
   );
+  const [offerTaxPreset, setOfferTaxPreset] = useState<GlobalTaxPresetId>(
+    hydrated.offerTaxPreset
+  );
   const [customTaxPct, setCustomTaxPct] = useState<number>(
     hydrated.customTaxPct
   );
@@ -221,9 +233,19 @@ function WorthMoveCalculatorInner({
 
   const result = useMemo(
     () =>
-      compareJobs(currentJob, offerJob, locale, taxPreset, customTaxPct),
-    [currentJob, offerJob, locale, taxPreset, customTaxPct]
+      compareJobs(
+        currentJob,
+        offerJob,
+        locale,
+        taxPreset,
+        customTaxPct,
+        offerTaxPreset
+      ),
+    [currentJob, offerJob, locale, taxPreset, customTaxPct, offerTaxPreset]
   );
+
+  const currentCurrencySymbol = getCurrencySymbolForPreset(taxPreset);
+  const offerCurrencySymbol = getCurrencySymbolForPreset(offerTaxPreset);
 
   const applyKoreanRoutePreset = (
     slug: string,
@@ -245,6 +267,7 @@ function WorthMoveCalculatorInner({
   const applyGlobalScenario = (id: string) => {
     if (id === "rto-trap") {
       setTaxPreset("US-AVG");
+      setOfferTaxPreset("US-AVG");
       setCurrentJob({
         annualGross: 110000,
         oneWayCommuteMinutes: 0,
@@ -262,7 +285,8 @@ function WorthMoveCalculatorInner({
         annualPerks: 4500,
       });
     } else if (id === "ca-to-tx") {
-      setTaxPreset("US-TX");
+      setTaxPreset("US-CA");
+      setOfferTaxPreset("US-TX");
       setCurrentJob({
         annualGross: 145000,
         oneWayCommuteMinutes: 45,
@@ -281,6 +305,7 @@ function WorthMoveCalculatorInner({
       });
     } else if (id === "big-jump") {
       setTaxPreset("US-NY");
+      setOfferTaxPreset("US-NY");
       setCurrentJob({
         annualGross: 95000,
         oneWayCommuteMinutes: 30,
@@ -321,7 +346,10 @@ function WorthMoveCalculatorInner({
       params.set("nnt", String(offerJob.monthlyNonTaxableManwon ?? 20));
     } else {
       params.set("tx", taxPreset);
-      if (taxPreset === "CUSTOM") {
+      if (offerTaxPreset !== taxPreset) {
+        params.set("otx", offerTaxPreset);
+      }
+      if (taxPreset === "CUSTOM" || offerTaxPreset === "CUSTOM") {
         params.set("ct", String(customTaxPct));
       }
     }
@@ -361,13 +389,15 @@ function WorthMoveCalculatorInner({
   const handleReset = () => {
     setCurrentJob(baseCurrent);
     setOfferJob(baseOffer);
+    setTaxPreset(initialTaxPreset);
+    setOfferTaxPreset(initialTaxPreset);
     setSelectedRouteSlug("");
     if (typeof window !== "undefined") {
       window.history.replaceState(null, "", window.location.pathname);
     }
   };
 
-  const isPositive = result.trueHourlyDeltaPct >= 0;
+  const isPositive = result.trueHourlyDeltaBase >= 0;
   const featuredRoutes = KOREAN_COMMUTE_ROUTES.slice(0, 8);
 
   return (
@@ -468,28 +498,57 @@ function WorthMoveCalculatorInner({
                 onClick={() => applyGlobalScenario("ca-to-tx")}
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-slate-400 hover:bg-white"
               >
-                $145k Commuter → 0% State Tax Hybrid
+                $145k CA Commuter → TX 0% Tax Hybrid
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="tax-preset-select"
                 className="text-xs font-bold text-slate-600 whitespace-nowrap"
               >
-                Tax Jurisdiction:
+                Current Tax:
               </label>
               <select
                 id="tax-preset-select"
                 value={taxPreset}
-                onChange={(e) =>
-                  setTaxPreset(e.target.value as GlobalTaxPresetId)
-                }
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (isGlobalTaxPresetId(next)) {
+                    const wasSame = offerTaxPreset === taxPreset;
+                    setTaxPreset(next);
+                    if (wasSame) setOfferTaxPreset(next);
+                  }
+                }}
                 className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:outline-none"
               >
                 {GLOBAL_TAX_PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.label}
+                    {p.shortLabel}
+                  </option>
+                ))}
+              </select>
+
+              <label
+                htmlFor="offer-tax-preset-select"
+                className="text-xs font-bold text-slate-600 whitespace-nowrap"
+              >
+                Offer Tax:
+              </label>
+              <select
+                id="offer-tax-preset-select"
+                value={offerTaxPreset}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (isGlobalTaxPresetId(next)) {
+                    setOfferTaxPreset(next);
+                  }
+                }}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:outline-none"
+              >
+                {GLOBAL_TAX_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.shortLabel}
                   </option>
                 ))}
               </select>
@@ -497,7 +556,7 @@ function WorthMoveCalculatorInner({
           </div>
         )}
 
-        {locale === "en" && taxPreset === "CUSTOM" && (
+        {locale === "en" && (taxPreset === "CUSTOM" || offerTaxPreset === "CUSTOM") && (
           <div className="mt-3 flex items-center gap-3 border-t border-slate-100 pt-3">
             <label
               htmlFor="custom-tax-slider"
@@ -537,9 +596,11 @@ function WorthMoveCalculatorInner({
                 )} (공제율 ${result.current.effectiveTaxRatePct.toFixed(1)}%)`
               : `Est. Net Monthly: ${formatCurrency(
                   result.current.monthlyNetTakeHomeBase,
-                  "en"
+                  "en",
+                  { taxPreset }
                 )} (${result.current.effectiveTaxRatePct.toFixed(1)}% eff. tax)`
           }
+          currencySymbol={currentCurrencySymbol}
           job={currentJob}
           onChange={setCurrentJob}
         />
@@ -560,16 +621,18 @@ function WorthMoveCalculatorInner({
                 )} (공제율 ${result.offer.effectiveTaxRatePct.toFixed(1)}%)`
               : `Est. Net Monthly: ${formatCurrency(
                   result.offer.monthlyNetTakeHomeBase,
-                  "en"
+                  "en",
+                  { taxPreset: offerTaxPreset }
                 )} (${result.offer.effectiveTaxRatePct.toFixed(1)}% eff. tax)`
           }
+          currencySymbol={offerCurrencySymbol}
           job={offerJob}
           onChange={setOfferJob}
         />
       </div>
 
       {/* Above-Fold High-Visibility Finance Ad Slot */}
-      <AdBanner locale={locale} position="above-fold" slot="1102938475" />
+      <AdBanner locale={locale} position="above-fold" />
 
       {/* Brutal Verdict Banner + KPI Grid + Viral Receipt Card */}
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
@@ -643,7 +706,8 @@ function WorthMoveCalculatorInner({
                     To break even on this commute &amp; overtime, your new offer
                     must pay at least{" "}
                     <span className="text-xl font-black text-amber-300 underline decoration-amber-400/60 underline-offset-4">
-                      ${result.breakEvenGrossInputUnit.toLocaleString("en-US")}
+                      {offerCurrencySymbol}
+                      {result.breakEvenGrossInputUnit.toLocaleString("en-US")}
                     </span>{" "}
                     /yr gross.
                   </>
@@ -668,11 +732,11 @@ function WorthMoveCalculatorInner({
               </div>
               <div className="mt-2 flex items-baseline gap-2 tabular-nums">
                 <span className="text-sm font-bold text-slate-400 line-through">
-                  {formatHourly(result.current.trueHourlyBase, locale)}
+                  {formatHourly(result.current.trueHourlyBase, locale, false, taxPreset)}
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
                 <span className="text-2xl font-black text-slate-900">
-                  {formatHourly(result.offer.trueHourlyBase, locale)}
+                  {formatHourly(result.offer.trueHourlyBase, locale, false, offerTaxPreset)}
                 </span>
               </div>
               <p
@@ -680,7 +744,7 @@ function WorthMoveCalculatorInner({
                   isPositive ? "text-emerald-700" : "text-rose-700"
                 }`}
               >
-                {formatHourly(result.trueHourlyDeltaBase, locale, true)}/
+                {formatHourly(result.trueHourlyDeltaBase, locale, true, offerTaxPreset)}/
                 {locale === "ko" ? "시간" : "hr"} (
                 {result.trueHourlyDeltaPct >= 0 ? "+" : ""}
                 {result.trueHourlyDeltaPct.toFixed(1)}%)
@@ -700,7 +764,9 @@ function WorthMoveCalculatorInner({
                 </span>
               </div>
               <p className="mt-2 text-2xl font-black text-slate-900 tabular-nums">
-                {formatCurrency(result.offer.monthlyNetTakeHomeBase, locale)}
+                {formatCurrency(result.offer.monthlyNetTakeHomeBase, locale, {
+                  taxPreset: offerTaxPreset,
+                })}
               </p>
               <p
                 className={`mt-1 text-xs font-bold tabular-nums ${
@@ -712,6 +778,7 @@ function WorthMoveCalculatorInner({
                 {locale === "ko" ? "현 직장 대비 월 " : "vs Current: "}
                 {formatCurrency(result.monthlyTakeHomeDeltaBase, locale, {
                   showSign: true,
+                  taxPreset: offerTaxPreset,
                 })}
               </p>
             </div>
@@ -767,6 +834,7 @@ function WorthMoveCalculatorInner({
                 {formatCurrency(result.realAnnualNetDeltaBase, locale, {
                   showSign: true,
                   compact: locale === "ko",
+                  taxPreset: offerTaxPreset,
                 })}
               </p>
               <p className="mt-1 text-xs font-semibold text-slate-600 tabular-nums">
@@ -778,7 +846,8 @@ function WorthMoveCalculatorInner({
                     )}`
                   : `Annual commute spend: ${formatCurrency(
                       result.offer.annualCommuteCostBase,
-                      "en"
+                      "en",
+                      { taxPreset: offerTaxPreset }
                     )}/yr`}
               </p>
             </div>
@@ -796,7 +865,9 @@ function WorthMoveCalculatorInner({
                 >
                   <div>
                     <span className="text-xs font-extrabold text-emerald-700">
-                      2026 개정 요율 반영 (국민연금 4.75% · 건보 3.545%)
+                      {KR_STATUTORY_RATES_2026.year} 개정 요율 반영 (국민연금{" "}
+                      {KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}% · 건보{" "}
+                      {KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%)
                     </span>
                     <h3 className="text-sm font-bold text-slate-900">
                       현 직장 vs 이직 오퍼 4대보험·근로소득세 월 공제 상세 비교
@@ -828,7 +899,9 @@ function WorthMoveCalculatorInner({
                           </td>
                         </tr>
                         <tr>
-                          <td className="py-2">국민연금 (4.75%, 상한 반영)</td>
+                          <td className="py-2">
+                            국민연금 ({KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%, 상한 반영)
+                          </td>
                           <td className="py-2 text-right">
                             -{formatCurrency(result.current.koreanBreakdown.nationalPensionMonthly, "ko")}
                           </td>
@@ -837,7 +910,9 @@ function WorthMoveCalculatorInner({
                           </td>
                         </tr>
                         <tr>
-                          <td className="py-2">건강보험 (3.545%)</td>
+                          <td className="py-2">
+                            건강보험 ({KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%)
+                          </td>
                           <td className="py-2 text-right">
                             -{formatCurrency(result.current.koreanBreakdown.healthInsuranceMonthly, "ko")}
                           </td>
@@ -846,7 +921,9 @@ function WorthMoveCalculatorInner({
                           </td>
                         </tr>
                         <tr>
-                          <td className="py-2">장기요양보험 (건보료의 12.95%)</td>
+                          <td className="py-2">
+                            장기요양보험 (건보료의 {KR_STATUTORY_RATES_2026.longTermCareOfHealthPct}%)
+                          </td>
                           <td className="py-2 text-right">
                             -{formatCurrency(result.current.koreanBreakdown.longTermCareMonthly, "ko")}
                           </td>
@@ -855,7 +932,9 @@ function WorthMoveCalculatorInner({
                           </td>
                         </tr>
                         <tr>
-                          <td className="py-2">고용보험 (0.9%)</td>
+                          <td className="py-2">
+                            고용보험 ({KR_STATUTORY_RATES_2026.employmentInsuranceEmployeePct}%)
+                          </td>
                           <td className="py-2 text-right">
                             -{formatCurrency(result.current.koreanBreakdown.employmentInsuranceMonthly, "ko")}
                           </td>
@@ -927,6 +1006,7 @@ function WorthMoveCalculatorInner({
                   <p className="text-sm font-extrabold">
                     {formatCurrency(result.current.annualGrossBase, locale, {
                       compact: true,
+                      taxPreset,
                     })}
                   </p>
                   <p className="text-[11px] text-slate-600">
@@ -942,6 +1022,7 @@ function WorthMoveCalculatorInner({
                   <p className="text-sm font-extrabold">
                     {formatCurrency(result.offer.annualGrossBase, locale, {
                       compact: true,
+                      taxPreset: offerTaxPreset,
                     })}
                   </p>
                   <p className="text-[11px] text-slate-600">
@@ -962,6 +1043,7 @@ function WorthMoveCalculatorInner({
                     {formatCurrency(result.nominalGrossDeltaBase, locale, {
                       showSign: true,
                       compact: locale === "ko",
+                      taxPreset: offerTaxPreset,
                     })}
                   </dd>
                 </div>
@@ -979,6 +1061,7 @@ function WorthMoveCalculatorInner({
                     {formatCurrency(-result.taxDeltaBase, locale, {
                       showSign: true,
                       compact: locale === "ko",
+                      taxPreset: offerTaxPreset,
                     })}
                   </dd>
                 </div>
@@ -998,6 +1081,7 @@ function WorthMoveCalculatorInner({
                     {formatCurrency(-result.commuteCostDeltaBase, locale, {
                       showSign: true,
                       compact: locale === "ko",
+                      taxPreset: offerTaxPreset,
                     })}
                   </dd>
                 </div>
@@ -1026,7 +1110,7 @@ function WorthMoveCalculatorInner({
                       : "Current True Hourly"}
                   </dt>
                   <dd className="font-bold">
-                    {formatHourly(result.current.trueHourlyBase, locale)}/
+                    {formatHourly(result.current.trueHourlyBase, locale, false, taxPreset)}/
                     {locale === "ko" ? "시간" : "hr"}
                   </dd>
                 </div>
@@ -1037,7 +1121,7 @@ function WorthMoveCalculatorInner({
                       : "New Offer True Hourly"}
                   </dt>
                   <dd className="font-extrabold">
-                    {formatHourly(result.offer.trueHourlyBase, locale)}/
+                    {formatHourly(result.offer.trueHourlyBase, locale, false, offerTaxPreset)}/
                     {locale === "ko" ? "시간" : "hr"}
                   </dd>
                 </div>
@@ -1054,7 +1138,7 @@ function WorthMoveCalculatorInner({
                       isPositive ? "text-emerald-700" : "text-rose-700"
                     }`}
                   >
-                    {formatHourly(result.trueHourlyDeltaBase, locale, true)} (
+                    {formatHourly(result.trueHourlyDeltaBase, locale, true, offerTaxPreset)} (
                     {result.trueHourlyDeltaPct >= 0 ? "+" : ""}
                     {result.trueHourlyDeltaPct.toFixed(1)}%)
                   </span>
@@ -1068,6 +1152,7 @@ function WorthMoveCalculatorInner({
                   <span className="text-slate-950">
                     {formatCurrency(result.breakEvenGrossBase, locale, {
                       compact: locale === "ko",
+                      taxPreset: offerTaxPreset,
                     })}
                   </span>
                 </div>
@@ -1155,7 +1240,7 @@ function WorthMoveCalculatorInner({
       </div>
 
       {/* Below-Receipt AdSense Slot */}
-      <AdBanner locale={locale} position="below-receipt" slot="5564738291" />
+      <AdBanner locale={locale} position="below-receipt" />
     </div>
   );
 }
@@ -1165,6 +1250,7 @@ interface JobInputCardProps {
   variant: "current" | "offer";
   title: string;
   subtitle: string;
+  currencySymbol: string;
   job: JobInput;
   onChange: (next: JobInput) => void;
 }
@@ -1174,6 +1260,7 @@ function JobInputCard({
   variant,
   title,
   subtitle,
+  currencySymbol,
   job,
   onChange,
 }: JobInputCardProps) {
@@ -1216,12 +1303,14 @@ function JobInputCard({
         <div>
           <div className="flex items-center justify-between text-xs font-bold text-slate-700">
             <label htmlFor={`${variant}-gross`}>
-              {locale === "ko" ? "세전 계약 연봉 (만원)" : "Annual Gross Salary ($)"}
+              {locale === "ko"
+                ? "세전 계약 연봉 (만원)"
+                : `Annual Gross Salary (${currencySymbol})`}
             </label>
             <span className="text-sm font-black text-slate-900 tabular-nums">
               {locale === "ko"
                 ? `${job.annualGross.toLocaleString("ko-KR")}만원`
-                : `$${job.annualGross.toLocaleString("en-US")}`}
+                : `${currencySymbol}${job.annualGross.toLocaleString("en-US")}`}
             </span>
           </div>
           <div className="mt-1.5 flex items-center gap-3">
@@ -1327,7 +1416,7 @@ function JobInputCard({
             >
               {locale === "ko"
                 ? "월 교통·유류·주차비 (원)"
-                : "Monthly Commute Cost ($)"}
+                : `Monthly Commute Cost (${currencySymbol})`}
             </label>
             <input
               id={`${variant}-cost`}
@@ -1383,7 +1472,7 @@ function JobInputCard({
             >
               {locale === "ko"
                 ? "연간 복지포인트·식권 (만원)"
-                : "Annual Perks / 401(k) Match ($)"}
+                : `Annual Perks / 401(k) Match (${currencySymbol})`}
             </label>
             <input
               id={`${variant}-perks`}

@@ -1,3 +1,4 @@
+import { CATEGORY_MAP } from "@/data/categories";
 import {
   CalculatedMetrics,
   CalculatorInput,
@@ -133,22 +134,166 @@ export function getBenchmarkForCategory(category: CategoryId): {
   amount: number;
   unit: MassUnit;
 } {
-  switch (category) {
-    case "whey-protein":
-    case "plant-protein":
-    case "rtd-protein":
-      return { amount: 10, unit: "g" }; // per 10g Pure Protein
-    case "creatine":
-      return { amount: 5, unit: "g" }; // per 5g Pure Creatine
-    case "omega-3":
-      return { amount: 1000, unit: "mg" }; // per 1000mg Pure EPA+DHA
-    case "electrolytes":
-      return { amount: 1000, unit: "mg" }; // per 1000mg Pure Electrolytes
-  }
+  const meta = CATEGORY_MAP[category];
+  return { amount: meta.benchmarkAmount, unit: meta.unit };
 }
 
 export function getUnitForCategory(category: CategoryId): MassUnit {
-  return category === "omega-3" || category === "electrolytes" ? "mg" : "g";
+  return CATEGORY_MAP[category].unit;
+}
+
+export interface CalculatorPresetConfig {
+  id: CategoryId;
+  category: CategoryId;
+  labelEn: string;
+  labelKo: string;
+  benchmarkAmount: number;
+  unit: MassUnit;
+  benchmarkLabelEn: string;
+  benchmarkLabelKo: string;
+  activeLabelEn: string;
+  activeLabelKo: string;
+  servingLabelEn: string;
+  servingLabelKo: string;
+  sampleUsd: number;
+  sampleKrw: number;
+  servings: number;
+  servingWeight: number;
+  activeWeight: number;
+  calories: number;
+}
+
+const CALCULATOR_PRESET_MAP: Record<CategoryId, CalculatorPresetConfig> = {
+  "whey-protein": {
+    id: "whey-protein",
+    category: "whey-protein",
+    labelEn: "Whey Protein (10g)",
+    labelKo: "유청 프로틴 (10g 기준)",
+    benchmarkAmount: CATEGORY_MAP["whey-protein"].benchmarkAmount,
+    unit: CATEGORY_MAP["whey-protein"].unit,
+    benchmarkLabelEn: `per ${CATEGORY_MAP["whey-protein"].benchmarkLabel.en}`,
+    benchmarkLabelKo: `${CATEGORY_MAP["whey-protein"].benchmarkLabel.ko}당`,
+    activeLabelEn: "Pure Protein / Serving (g)",
+    activeLabelKo: "1회 순수 단백질 함량 (g)",
+    servingLabelEn: "Scoop / Serving Weight (g)",
+    servingLabelKo: "1회 스쿱 총중량 (g)",
+    sampleUsd: 84.99,
+    sampleKrw: 98900,
+    servings: 74,
+    servingWeight: 30.4,
+    activeWeight: 24,
+    calories: 120,
+  },
+  "plant-protein": {
+    id: "plant-protein",
+    category: "plant-protein",
+    labelEn: "Plant / Vegan (10g)",
+    labelKo: "식물성 프로틴 (10g 기준)",
+    benchmarkAmount: CATEGORY_MAP["plant-protein"].benchmarkAmount,
+    unit: CATEGORY_MAP["plant-protein"].unit,
+    benchmarkLabelEn: `per ${CATEGORY_MAP["plant-protein"].benchmarkLabel.en}`,
+    benchmarkLabelKo: `${CATEGORY_MAP["plant-protein"].benchmarkLabel.ko}당`,
+    activeLabelEn: "Pure Plant Protein / Serving (g)",
+    activeLabelKo: "1회 순수 식물성 단백질 (g)",
+    servingLabelEn: "Scoop / Serving Weight (g)",
+    servingLabelKo: "1회 스쿱 총중량 (g)",
+    sampleUsd: 33.99,
+    sampleKrw: 42900,
+    servings: 27,
+    servingWeight: 46,
+    activeWeight: 21,
+    calories: 150,
+  },
+  creatine: {
+    id: "creatine",
+    category: "creatine",
+    labelEn: "Creatine (5g)",
+    labelKo: "크레아틴 (5g 기준)",
+    benchmarkAmount: CATEGORY_MAP["creatine"].benchmarkAmount,
+    unit: CATEGORY_MAP["creatine"].unit,
+    benchmarkLabelEn: `per ${CATEGORY_MAP["creatine"].benchmarkLabel.en}`,
+    benchmarkLabelKo: `${CATEGORY_MAP["creatine"].benchmarkLabel.ko}당`,
+    activeLabelEn: "Pure Creatine / Serving (g)",
+    activeLabelKo: "1회 순수 크레아틴 (g)",
+    servingLabelEn: "Scoop Weight (g)",
+    servingLabelKo: "1회 스쿱 총중량 (g)",
+    sampleUsd: 24.99,
+    sampleKrw: 31900,
+    servings: 120,
+    servingWeight: 5,
+    activeWeight: 5,
+    calories: 0,
+  },
+  "omega-3": {
+    id: "omega-3",
+    category: "omega-3",
+    labelEn: "Omega-3 EPA+DHA (1000mg)",
+    labelKo: "오메가3 (1000mg 기준)",
+    benchmarkAmount: CATEGORY_MAP["omega-3"].benchmarkAmount,
+    unit: CATEGORY_MAP["omega-3"].unit,
+    benchmarkLabelEn: `per ${CATEGORY_MAP["omega-3"].benchmarkLabel.en}`,
+    benchmarkLabelKo: `${CATEGORY_MAP["omega-3"].benchmarkLabel.ko}당`,
+    activeLabelEn: "Combined Pure EPA+DHA (mg)",
+    activeLabelKo: "1회 순수 EPA+DHA 합산 (mg)",
+    servingLabelEn: "Total Fish Oil Weight (mg)",
+    servingLabelKo: "1회 총 어유 캡슐중량 (mg)",
+    sampleUsd: 36.95,
+    sampleKrw: 46900,
+    servings: 150,
+    servingWeight: 1250,
+    activeWeight: 950,
+    calories: 15,
+  },
+  electrolytes: {
+    id: "electrolytes",
+    category: "electrolytes",
+    labelEn: "Electrolytes (1000mg)",
+    labelKo: "전해질 (1000mg 기준)",
+    benchmarkAmount: CATEGORY_MAP["electrolytes"].benchmarkAmount,
+    unit: CATEGORY_MAP["electrolytes"].unit,
+    benchmarkLabelEn: `per ${CATEGORY_MAP["electrolytes"].benchmarkLabel.en}`,
+    benchmarkLabelKo: `${CATEGORY_MAP["electrolytes"].benchmarkLabel.ko}당`,
+    activeLabelEn: "Pure Na+K+Mg Ions (mg)",
+    activeLabelKo: "1회 나트륨+칼륨+마그네슘 합산 (mg)",
+    servingLabelEn: "Stick / Scoop Weight (mg)",
+    servingLabelKo: "1포·1스쿱 총중량 (mg)",
+    sampleUsd: 45.0,
+    sampleKrw: 62000,
+    servings: 30,
+    servingWeight: 6000,
+    activeWeight: 1260,
+    calories: 5,
+  },
+  "rtd-protein": {
+    id: "rtd-protein",
+    category: "rtd-protein",
+    labelEn: "RTD & Chicken (10g)",
+    labelKo: "단백질음료·닭가슴살 (10g)",
+    benchmarkAmount: CATEGORY_MAP["rtd-protein"].benchmarkAmount,
+    unit: CATEGORY_MAP["rtd-protein"].unit,
+    benchmarkLabelEn: `per ${CATEGORY_MAP["rtd-protein"].benchmarkLabel.en}`,
+    benchmarkLabelKo: `${CATEGORY_MAP["rtd-protein"].benchmarkLabel.ko}당`,
+    activeLabelEn: "Pure Protein / Bottle or Pack (g)",
+    activeLabelKo: "1병·1팩 순수 단백질 (g)",
+    servingLabelEn: "Bottle / Pack Weight (g)",
+    servingLabelKo: "1병·1팩 총중량 (g)",
+    sampleUsd: 29.99,
+    sampleKrw: 32900,
+    servings: 20,
+    servingWeight: 100,
+    activeWeight: 23,
+    calories: 110,
+  },
+};
+
+export const CALCULATOR_PRESETS: CalculatorPresetConfig[] = Object.values(
+  CALCULATOR_PRESET_MAP
+);
+
+export function getCalculatorPresetForCategory(
+  category: CategoryId
+): CalculatorPresetConfig {
+  return CALCULATOR_PRESET_MAP[category];
 }
 
 export function enrichProduct(spec: ProductSpec): EnrichedProduct {

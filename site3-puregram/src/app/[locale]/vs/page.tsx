@@ -115,7 +115,7 @@ export default async function VsDirectoryPage({
 
       <AffiliateDisclosureBanner locale={locale} />
 
-      <AdBanner locale={locale} slot="vs-hub-top" />
+      <AdBanner locale={locale} />
 
       {CATEGORIES.map((cat) => {
         const pairs = getVsPairsByCategory(cat.id);

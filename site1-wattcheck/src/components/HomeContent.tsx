@@ -117,7 +117,7 @@ export default function HomeContent({ locale }: HomeContentProps) {
       {/* Core Interactive Bidirectional Calculator + Safety Verdict + Estimator + Affiliate */}
       <WattCalculator locale={locale} initialMah={20000} initialVoltage={3.7} />
 
-      <AdBanner locale={locale} slot="1101" />
+      <AdBanner locale={locale} />
 
       {/* Airline Rules Matrix Preview */}
       <section className="mt-12 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

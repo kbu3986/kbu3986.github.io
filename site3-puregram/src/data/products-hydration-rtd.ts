@@ -26,7 +26,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 45.0,
     priceKrw: 62000,
     amazonQuery: "LMNT Zero Sugar Electrolytes Citrus Salt 30 Count",
-    iherbQuery: "Zero Sugar High Sodium Electrolytes",
     coupangQuery: "LMNT 전해질 파우더 시트러스 30포",
     summary: {
       en: "Cult-favorite ketogenic & heavy-sweater hydration stick packing a full 1,000mg sodium (1,260mg total pure ions = 21.0% elemental purity) with zero cane sugar.",
@@ -76,7 +75,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 24.99,
     priceKrw: 32900,
     amazonQuery: "Liquid I.V. Hydration Multiplier Lemon Lime 16 Pack",
-    iherbQuery: "Liquid IV Hydration Multiplier 16",
     coupangQuery: "리퀴드아이브이 레몬라임 16포",
     summary: {
       en: "Uses glucose-sodium cotransport (ORS) for rapid fluid uptake, but PureGram exposes its 5.4% elemental purity: 11g of every 16g stick is cane sugar/dextrose at $1.79 per 1000mg active ions.",
@@ -128,7 +126,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 35.99,
     priceKrw: 47900,
     amazonQuery: "DripDrop Hydration Electrolyte Powder 32 Sticks",
-    iherbQuery: "DripDrop Hydration 32",
     coupangQuery: "드립드롭 전해질 파우더 32포",
     summary: {
       en: "Doctor-developed low-osmolarity ORS stick with half the sugar of sports drinks, though 554mg active ions per 10,000mg packet yields 5.5% elemental purity.",
@@ -181,7 +178,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 38.99,
     priceKrw: 49900,
     amazonQuery: "Ultima Replenisher Electrolyte Powder 90 Servings Lemonade",
-    iherbQuery: "Ultima Replenisher 90 Servings",
     coupangQuery: "울티마 리플레니셔 전해질 90회분",
     summary: {
       en: "Zero-calorie potassium & magnesium-forward daily water enhancer across 90 scoops (low 55mg sodium—great for desk sipping, not marathon sweat).",
@@ -232,7 +228,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 23.99,
     priceKrw: 31500,
     amazonQuery: "Nuun Sport Electrolyte Tablets 4 Pack",
-    iherbQuery: "Nuun Sport Electrolyte Tablets",
     coupangQuery: "눈 스포츠 전해질 발포정 4팩",
     summary: {
       en: "Waterproof bike-jersey tubes drop neatly into cycling bottles, though sodium bicarbonate/citric fizz agents take up 90.5% of the 5,000mg tablet weight.",
@@ -283,7 +278,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 39.99,
     priceKrw: 53900,
     amazonQuery: "Redmond Re-Lyte Hydration Electrolyte Mix Tub",
-    iherbQuery: "Redmond Re-Lyte Hydration",
     coupangQuery: "레드몬드 리라이트 전해질 파우더",
     summary: {
       en: "PureGram's high-sodium value champion: packs 1,450mg pure electrolytes into a 4.7g scoop (30.9% elemental purity!) across 75 scoops—cutting LMNT's cost per 1000mg by ~69%!",
@@ -337,7 +331,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 24.95,
     priceKrw: 31900,
     amazonQuery: "Nutricost Electrolyte Powder 120 Servings",
-    iherbQuery: "Nutricost Electrolyte Complex Powder 120",
     coupangQuery: "뉴트리코스트 전해질 파우더 120회분",
     summary: {
       en: "120 scoops for ~$25 makes this the lowest 30-day habit cost (~$6.24/mo) and lowest cost per 1,000mg pure electrolytes (~$0.31) in the entire hydration index.",
@@ -388,7 +381,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 39.9,
     priceKrw: 45900,
     amazonQuery: "Lingtea Korean Hydration Electrolyte Stick",
-    iherbQuery: "Zero Sugar Peach Electrolyte Stick",
     coupangQuery: "링티 제로 복숭아맛 3박스",
     summary: {
       en: "Viral Korean military-doctor hydration brand in zero-calorie peach form: refreshing taste and giftable packaging, though 6.5% active ion purity carries a steep brand premium.",
@@ -441,7 +433,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 44.99,
     priceKrw: 64900,
     amazonQuery: "Fairlife Core Power Elite 42g Protein Shake Chocolate 12 Pack",
-    iherbQuery: "High Protein RTD Shake 42g",
     coupangQuery: "페어라이프 코어파워 엘리트 42g 12개",
     summary: {
       en: "Ultra-filtered real milk delivers an insane 42g lactose-free protein in one bottle that tastes like melted ice cream (10.1% liquid protein density, 5.48 kcal/g).",
@@ -493,7 +484,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 28.99,
     priceKrw: 42900,
     amazonQuery: "Fairlife Nutrition Plan 30g Protein Shake Chocolate 12 Pack",
-    iherbQuery: "30g Protein Shake 12 Pack",
     coupangQuery: "페어라이프 뉴트리션 플랜 30g",
     summary: {
       en: "Costco & Amazon viral sensation: 30g protein at just 150 calories (lean 5.0 kcal/g ratio!) and ~$0.81 per 10g protein—rivalling mid-tier powders with zero shaker cleanup.",
@@ -543,7 +533,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 29.99,
     priceKrw: 38900,
     amazonQuery: "Premier Protein Shake 30g Chocolate 12 Pack",
-    iherbQuery: "Premier Protein Shake Chocolate",
     coupangQuery: "프리미어 프로틴 쉐이크 초콜릿 12팩",
     summary: {
       en: "Convenient tetra-carton 30g shake fortified with 24 vitamins & minerals at 160 kcal (9.2% liquid protein density) and wide Korean & US warehouse availability.",
@@ -593,7 +582,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 39.99,
     priceKrw: 54900,
     amazonQuery: "Muscle Milk Pro Series 40g Protein Shake 12 Pack",
-    iherbQuery: "Muscle Milk Pro 40g",
     coupangQuery: "머슬밀크 프로 40g 프로틴 쉐이크",
     summary: {
       en: "Packs 40g pure protein into 210 calories (5.25 kcal/g—even leaner than Core Power Elite 42g!) at ~$0.83 per 10g protein.",
@@ -644,7 +632,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 21.99,
     priceKrw: 24900,
     amazonQuery: "Korean Chocolate Protein Drink Carton 20g",
-    iherbQuery: "Chocolate RTD Protein Shake 20g",
     coupangQuery: "빙그레 더단백 드링크 초코 250ml 18팩",
     summary: {
       en: "Korea's #1 convenience-store & Coupang RTD protein carton! Binggrae's dairy expertise delivers 20g protein in 105 kcal (<1g sugar) at just ~₩692 per 10g protein in 18-pack boxes.",
@@ -697,7 +684,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 29.99,
     priceKrw: 33900,
     amazonQuery: "Clear Whey Isolate RTD Protein Drink Peach",
-    iherbQuery: "Clear Whey Isolate Drink",
     coupangQuery: "셀렉스 프로핏 복숭아 330ml 24개",
     summary: {
       en: "Refreshing clear peach sports-drink style WPI: 20g lactose-free isolate at an astonishing 88 calories (4.40 kcal/g—tied with ISO100!) and ~₩706 per 10g protein.",
@@ -750,7 +736,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 26.99,
     priceKrw: 29800,
     amazonQuery: "Cooked Sous Vide Chicken Breast Pouches",
-    iherbQuery: "High Protein Chicken Breast Pack",
     coupangQuery: "하림 닭가슴살 블랙페퍼 100g 20팩",
     summary: {
       en: "Whole-food benchmark! At 23.0% protein-by-weight (highest physical density in RTD/Food!), 110 kcal (4.78 kcal/g), and ~₩648 per 10g protein, Harim beats almost every RTD shake on solid satiety.",
@@ -801,7 +786,6 @@ export const HYDRATION_RTD_PRODUCTS: ProductSpec[] = [
     priceUsd: 28.99,
     priceKrw: 31900,
     amazonQuery: "Steamed Chicken Breast Meal Prep Packs",
-    iherbQuery: "Ready to Eat Protein Pack",
     coupangQuery: "맛있닭 스팀 닭가슴살 오리지널 100g 20팩",
     summary: {
       en: "Korea's iconic meal-prep chicken pack pre-sliced into tender steam-locked chunks, delivering 24g protein per 100g pouch (24.0% density) and ~₩665 per 10g protein.",

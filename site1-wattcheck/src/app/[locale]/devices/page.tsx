@@ -103,7 +103,7 @@ export default async function DevicesHubPage({
         </p>
       </header>
 
-      <AdBanner locale={locale} slot="2001" />
+      <AdBanner locale={locale} />
 
       <div className="space-y-10">
         {CATEGORY_ORDER.map((cat) => {

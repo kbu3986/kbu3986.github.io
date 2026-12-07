@@ -78,6 +78,21 @@ function Read-LocalEnvMap {
     return $map
 }
 
+function Get-EffectiveEnvValue {
+    param(
+        [string]$Key,
+        [hashtable]$EnvMap
+    )
+    if (Test-Path "Env:$Key") {
+        $procVal = (Get-Item "Env:$Key").Value
+        if ($procVal -and $procVal.Trim()) { return $procVal.Trim() }
+    }
+    if ($EnvMap -and $EnvMap.ContainsKey($Key) -and $EnvMap[$Key]) {
+        return $EnvMap[$Key].Trim()
+    }
+    return ""
+}
+
 function Copy-TreeClean {
     param(
         [string]$Source,
@@ -113,9 +128,9 @@ function Optimize-SubAppExport {
         Copy-Item -Path $PublicAdsTxt -Destination (Join-Path $OutDir "ads.txt") -Force
     }
 
-    $GscToken = if ($EnvMap.ContainsKey("NEXT_PUBLIC_GSC_VERIFICATION")) { $EnvMap["NEXT_PUBLIC_GSC_VERIFICATION"] } else { $env:NEXT_PUBLIC_GSC_VERIFICATION }
-    $NaverToken = if ($EnvMap.ContainsKey("NEXT_PUBLIC_NAVER_VERIFICATION")) { $EnvMap["NEXT_PUBLIC_NAVER_VERIFICATION"] } else { $env:NEXT_PUBLIC_NAVER_VERIFICATION }
-    $AdsenseToken = if ($EnvMap.ContainsKey("NEXT_PUBLIC_ADSENSE_ID")) { $EnvMap["NEXT_PUBLIC_ADSENSE_ID"] } else { $env:NEXT_PUBLIC_ADSENSE_ID }
+    $GscToken = Get-EffectiveEnvValue -Key "NEXT_PUBLIC_GSC_VERIFICATION" -EnvMap $EnvMap
+    $NaverToken = Get-EffectiveEnvValue -Key "NEXT_PUBLIC_NAVER_VERIFICATION" -EnvMap $EnvMap
+    $AdsenseToken = Get-EffectiveEnvValue -Key "NEXT_PUBLIC_ADSENSE_ID" -EnvMap $EnvMap
 
     $ExtraMeta = ""
     if ($GscToken) { $ExtraMeta += "  <meta name=`"google-site-verification`" content=`"$GscToken`" />`n" }
@@ -169,6 +184,48 @@ $ExtraMeta  <meta http-equiv="refresh" content="0; url=$RedirectTarget" />
     Write-Host "  Optimized $SubPath ($($HtmlFiles.Count) mirrored HTML routes)." -ForegroundColor Green
 }
 
+function Assert-DistAudit {
+    param([string]$DistPath)
+
+    $auditTargets = @()
+    # Root hub files (non-recursive)
+    $auditTargets += Get-ChildItem -Path $DistPath -File -ErrorAction SilentlyContinue | Where-Object {
+        $_.Extension -match '^\.(html|js|txt|xml|json)$'
+    }
+    # Managed sub-apps
+    foreach ($sub in @("wattcheck-global", "worthmove-global", "puregram-global")) {
+        $subDir = Join-Path $DistPath $sub
+        if (Test-Path $subDir) {
+            $auditTargets += Get-ChildItem -Path $subDir -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
+                $_.Extension -match '^\.(html|js|txt|xml|json)$'
+            }
+        }
+    }
+
+    $checks = @(
+        @{ Name = "Forbidden iHerb reference";       Pattern = 'iherb|아이허브' },
+        @{ Name = "Internal AdSense developer text"; Pattern = 'Configure NEXT_PUBLIC|NEXT_PUBLIC_ADSENSE_ID\s*연동\s*준비\s*완료|AdSense Ready' },
+        @{ Name = "Non-10-digit data-ad-slot";       Pattern = 'data-ad-slot="(?!\d{10}")[^"]*"' },
+        @{ Name = "Local Windows path leakage";      Pattern = 'C:\\Users\\|C:/Users/' }
+    )
+
+    $violations = @()
+    foreach ($check in $checks) {
+        $hits = $auditTargets | Select-String -Pattern $check.Pattern -CaseSensitive:$false
+        if ($hits) {
+            $sample = $hits | Select-Object -First 5 | ForEach-Object {
+                "$($_.Path.Replace($DistPath + '\', '')):$($_.LineNumber)"
+            }
+            $violations += "$($check.Name) ($($hits.Count) hit(s): $($sample -join ', '))"
+        }
+    }
+
+    if ($violations.Count -gt 0) {
+        throw "Pre-push dist/ audit FAILED:`n - $($violations -join "`n - ")"
+    }
+    Write-Host "  dist/ artifact audit passed ($($auditTargets.Count) files verified: 0 iHerb, 0 dev text, 0 invalid ad-slots, 0 local paths)." -ForegroundColor Green
+}
+
 $RootEnvMap = Read-LocalEnvMap -DirPath $RootDir
 
 $Sites = @(
@@ -183,9 +240,58 @@ Write-Host " Unified GitHub Pages Build & Deploy ($Owner/$RepoName)" -Foreground
 Write-Host " Target Site: $Site | Branch: $PagesBranch | DryRun: $DryRun" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
+# 0. Preflight Fail-Closed Gate: branch, required env vars, unit tests & linters
+Write-Host "[0/5] Running preflight gate (branch, env, tests, lint)..." -ForegroundColor Yellow
+
+$CurrentBranch = (git -C $RootDir rev-parse --abbrev-ref HEAD).Trim()
+if (-not $DryRun -and $CurrentBranch -ne "source") {
+    throw "Preflight failed: non-DryRun deploy must run from 'source' branch (current: '$CurrentBranch')."
+}
+
+if (-not $DryRun) {
+    $RequiredEnvKeys = @(
+        "NEXT_PUBLIC_ADSENSE_ID",
+        "NEXT_PUBLIC_AMAZON_TAG",
+        "NEXT_PUBLIC_COUPANG_PARTNERS_ID"
+    )
+    foreach ($s in $Sites) {
+        if ($Site -ne "all" -and $Site -ne $s.Key) { continue }
+        $siteEnv = Read-LocalEnvMap -DirPath $s.Dir
+        $mergedCheck = @{}
+        foreach ($k in $RootEnvMap.Keys) { $mergedCheck[$k] = $RootEnvMap[$k] }
+        foreach ($k in $siteEnv.Keys) { $mergedCheck[$k] = $siteEnv[$k] }
+
+        $adsVal = Get-EffectiveEnvValue -Key "NEXT_PUBLIC_ADSENSE_ID" -EnvMap $mergedCheck
+        if (-not $adsVal -or $adsVal -notmatch '(?:ca-)?pub-\d{16}') {
+            throw "Preflight failed: missing or invalid NEXT_PUBLIC_ADSENSE_ID for '$($s.Key)' (expected ca-pub-XXXXXXXXXXXXXXXX)."
+        }
+        if ($s.IsNext) {
+            foreach ($reqKey in $RequiredEnvKeys) {
+                $val = Get-EffectiveEnvValue -Key $reqKey -EnvMap $mergedCheck
+                if (-not $val) {
+                    throw "Preflight failed: missing required env var '$reqKey' for '$($s.Key)'."
+                }
+            }
+        }
+    }
+}
+
+Push-Location $RootDir
+try {
+    Invoke-NativeChecked -Command { npm test } -ErrorMessage "Preflight root 'npm test' failed"
+    foreach ($lintApp in @("wattcheck", "worthmove", "puregram")) {
+        if ($Site -eq "all" -or $Site -eq $lintApp) {
+            $scriptName = "lint:$lintApp"
+            Invoke-NativeChecked -Command { npm run $scriptName } -ErrorMessage "Preflight 'npm run $scriptName' failed"
+        }
+    }
+} finally {
+    Pop-Location
+}
+Write-Host "  Preflight gate passed (branch=$CurrentBranch, tests & lints OK)." -ForegroundColor Green
+
 # 1. Seed unified dist/ from live origin/main to preserve untouched sites, root ownership files & prior _next/static chunks
 $StageCloneDir = Join-Path $env:TEMP ("unified-pages-stage-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-$HasStageClone = $false
 
 try {
     if (Test-Path $DistDir) {
@@ -195,13 +301,11 @@ try {
 
     Write-Host "[1/5] Fetching current $PagesBranch baseline from $RemoteUrl..." -ForegroundColor Yellow
     $cloneCode = Invoke-NativeQuiet { git clone --quiet --depth 1 --branch $PagesBranch $RemoteUrl $StageCloneDir }
-    if ($cloneCode -eq 0) {
-        $HasStageClone = $true
-        Copy-TreeClean -Source $StageCloneDir -Destination $DistDir -ExcludeDirs @(".git")
-        Write-Host "  Seeded dist/ from existing $PagesBranch baseline." -ForegroundColor Green
-    } else {
-        Write-Warning "Could not clone existing $PagesBranch baseline; assembling dist/ from scratch."
+    if ($cloneCode -ne 0) {
+        throw "Failed to clone existing $PagesBranch baseline from $RemoteUrl (exit code $cloneCode). Refusing fail-open build from scratch."
     }
+    Copy-TreeClean -Source $StageCloneDir -Destination $DistDir -ExcludeDirs @(".git")
+    Write-Host "  Seeded dist/ from existing $PagesBranch baseline." -ForegroundColor Green
 
     # 2. Build selected site(s) and merge into unified dist/
     Write-Host "[2/5] Building selected site(s)..." -ForegroundColor Yellow
@@ -282,12 +386,19 @@ try {
                     Remove-Item -Recurse -Force $PrevStaticBackup -ErrorAction SilentlyContinue
                 }
             } else {
-                # Overlay root hub files while preserving sub-app folders and existing ads.txt if env was not set
+                # Overlay root hub files while preserving all sub-app folders and existing ads.txt if env was not set
                 $ExistingRootAds = Join-Path $DistDir "ads.txt"
                 $HadRootAds = Test-Path $ExistingRootAds
                 $SavedAdsContent = if ($HadRootAds) { Get-Content -Path $ExistingRootAds -Raw -Encoding UTF8 } else { "" }
 
-                Copy-TreeClean -Source $OutDir -Destination $DistDir -ExcludeDirs @(".git", "wattcheck-global", "worthmove-global", "puregram-global")
+                Copy-TreeClean -Source $OutDir -Destination $DistDir -ExcludeDirs @(
+                    ".git",
+                    "wattcheck-global",
+                    "worthmove-global",
+                    "puregram-global",
+                    "specmatrix-global",
+                    "pin2pin-global"
+                )
 
                 if ($HadRootAds -and -not (Test-Path (Join-Path $OutDir "ads.txt"))) {
                     Set-Content -Path $ExistingRootAds -Value $SavedAdsContent -Encoding UTF8 -NoNewline
@@ -306,18 +417,33 @@ try {
         }
     }
 
-    # 3. Guarantee root .nojekyll and zero nested .git directories
-    Write-Host "[3/5] Verifying unified dist/ integrity..." -ForegroundColor Yellow
+    # 3. Fail-closed verification of root ownership files, sub-app entrypoints & pre-push artifact audit
+    Write-Host "[3/5] Verifying unified dist/ integrity & running pre-push audit..." -ForegroundColor Yellow
     New-Item -ItemType File -Force -Path (Join-Path $DistDir ".nojekyll") | Out-Null
     $NestedGit = Get-ChildItem -Path $DistDir -Recurse -Force | Where-Object { $_.Name -eq ".git" }
     if ($NestedGit) {
         throw "Found nested .git path inside dist/: $($NestedGit[0].FullName)"
     }
-    foreach ($req in @(".nojekyll", "index.html", "wattcheck-global\index.html", "worthmove-global\index.html", "puregram-global\index.html")) {
+
+    $RequiredArtifacts = @(
+        ".nojekyll",
+        "ads.txt",
+        "8f4a7c2e9b1d4063a5e8f2c7b9d1046e.txt",
+        "robots.txt",
+        "sitemap.xml",
+        "sitemap-index.xml",
+        "index.html",
+        "wattcheck-global\index.html",
+        "worthmove-global\index.html",
+        "puregram-global\index.html"
+    )
+    foreach ($req in $RequiredArtifacts) {
         if (-not (Test-Path (Join-Path $DistDir $req))) {
-            Write-Warning "Expected artifact not found in dist/: $req"
+            throw "Required deployment artifact missing in dist/: $req"
         }
     }
+
+    Assert-DistAudit -DistPath $DistDir
 
     if ($DryRun) {
         $TotalFiles = (Get-ChildItem -Path $DistDir -Recurse -File -Force).Count
@@ -327,16 +453,6 @@ try {
 
     # 4. Sync dist/ into staging clone of $PagesBranch and push
     Write-Host "[4/5] Committing and pushing unified $PagesBranch branch..." -ForegroundColor Yellow
-    if (-not $HasStageClone) {
-        New-Item -ItemType Directory -Force -Path $StageCloneDir | Out-Null
-        Push-Location $StageCloneDir
-        try {
-            Invoke-NativeChecked -Command { git -c core.autocrlf=false init -q -b $PagesBranch }
-            Invoke-NativeChecked -Command { git remote add origin $RemoteUrl }
-        } finally {
-            Pop-Location
-        }
-    }
 
     # Mirror dist/ into $StageCloneDir while preserving $StageCloneDir/.git
     & robocopy $DistDir $StageCloneDir /MIR /XD .git /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
@@ -362,7 +478,7 @@ try {
         Pop-Location
     }
 
-    # 5. Wait for GitHub Pages build & verify live HTTP 200 across all 4 sites
+    # 5. Wait for GitHub Pages build & verify live HTTP 200 across all endpoints
     Write-Host "[5/5] Waiting for GitHub Pages build ($($PushedSha.Substring(0,7))) & verifying live URLs..." -ForegroundColor Yellow
     $maxAttempts = 40
     $builtConfirmed = $false
@@ -389,6 +505,8 @@ try {
     $VerifyUrls = @(
         "$RootLiveUrl/",
         "$RootLiveUrl/ads.txt",
+        "$RootLiveUrl/sitemap.xml",
+        "$RootLiveUrl/sitemap-index.xml",
         "$RootLiveUrl/wattcheck-global/en",
         "$RootLiveUrl/worthmove-global/en",
         "$RootLiveUrl/puregram-global/en"
@@ -398,7 +516,12 @@ try {
     foreach ($u in $VerifyUrls) {
         try {
             $resp = Invoke-WebRequest -Uri "${u}?v=$ts" -Method Get -UseBasicParsing -MaximumRedirection 5 -Headers @{ "Cache-Control" = "no-cache" } -TimeoutSec 15 -ErrorAction Stop
-            Write-Host ("  [HTTP {0}] {1}" -f [int]$resp.StatusCode, $u) -ForegroundColor Green
+            if ([int]$resp.StatusCode -ne 200) {
+                $allOk = $false
+                Write-Warning "  [FAIL HTTP $([int]$resp.StatusCode)] $u"
+            } else {
+                Write-Host ("  [HTTP {0}] {1}" -f [int]$resp.StatusCode, $u) -ForegroundColor Green
+            }
         } catch {
             $allOk = $false
             Write-Warning "  [FAIL] $u -> $($_.Exception.Message)"
@@ -406,7 +529,7 @@ try {
     }
 
     if (-not $builtConfirmed -or -not $allOk) {
-        Write-Warning "Deployment finished pushing $PushedSha, but CDN propagation or endpoint checks need a follow-up check."
+        throw "Live deployment verification failed for $PushedSha (builtConfirmed=$builtConfirmed, allOk=$allOk)."
     }
 } finally {
     Remove-Item -Recurse -Force $StageCloneDir -ErrorAction SilentlyContinue

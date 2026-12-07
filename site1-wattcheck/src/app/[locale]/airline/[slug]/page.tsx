@@ -357,7 +357,7 @@ export default async function AirlineDetailPage({
         </div>
       </section>
 
-      <AdBanner locale={locale} slot="3101" />
+      <AdBanner locale={locale} />
 
       {/* Embedded Calculator (Automatically shows 2025-2026 Korean Checklist if Korean carrier!) */}
       <section className="mt-8">
@@ -366,6 +366,7 @@ export default async function AirlineDetailPage({
           initialMah={20000}
           initialVoltage={3.7}
           isKoreanAirline={airline.isKoreanRuleApplicable}
+          allows100To160Wh={airline.allows100To160Wh}
         />
       </section>
 

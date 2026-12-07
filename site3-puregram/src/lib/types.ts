@@ -45,7 +45,6 @@ export interface ProductSpec {
   priceUsd: number;
   priceKrw: number;
   amazonQuery: string;
-  iherbQuery: string;
   coupangQuery: string;
   summary: LocalizedText;
   pros: {

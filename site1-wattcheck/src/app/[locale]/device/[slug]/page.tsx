@@ -327,7 +327,7 @@ export default async function DeviceDetailPage({
         </div>
       </section>
 
-      <AdBanner locale={locale} slot="2101" />
+      <AdBanner locale={locale} />
 
       {/* Embedded Interactive Calculator Pre-Configured for this Device */}
       <section className="mt-8">

@@ -78,7 +78,9 @@ export function LiveLeaderboard({
         const mA = currency === "USD" ? a.metricsUsd : a.metricsKrw;
         const mB = currency === "USD" ? b.metricsUsd : b.metricsKrw;
         if (sortBy === "cost") {
-          return mA.costPerBenchmarkUnit - mB.costPerBenchmarkUnit;
+          return selectedCategory === "ALL"
+            ? mA.costPerPureGram - mB.costPerPureGram
+            : mA.costPerBenchmarkUnit - mB.costPerBenchmarkUnit;
         }
         if (sortBy === "purity") {
           return mB.purityPercent - mA.purityPercent;
@@ -327,12 +329,29 @@ export function LiveLeaderboard({
                   </td>
 
                   <td className="py-4 px-3 align-top">
-                    <div className="text-base font-black text-emerald-700">
-                      {formatCurrency(m.costPerBenchmarkUnit, currency, "unit")}
-                    </div>
-                    <div className="text-[11px] text-slate-500">
-                      {cat.benchmarkLabel[locale]}
-                    </div>
+                    {selectedCategory === "ALL" ? (
+                      <>
+                        <div className="text-base font-black text-emerald-700">
+                          {formatCurrency(m.costPerPureGram, currency, "unit")}
+                          <span className="ml-0.5 text-[11px] font-semibold text-slate-500">
+                            / 1g
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {formatCurrency(m.costPerBenchmarkUnit, currency, "unit")} /{" "}
+                          {cat.benchmarkLabel[locale]}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-base font-black text-emerald-700">
+                          {formatCurrency(m.costPerBenchmarkUnit, currency, "unit")}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {cat.benchmarkLabel[locale]}
+                        </div>
+                      </>
+                    )}
                   </td>
 
                   <td className="py-4 px-3 align-top">

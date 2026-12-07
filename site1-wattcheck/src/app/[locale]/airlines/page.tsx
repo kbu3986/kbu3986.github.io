@@ -96,7 +96,7 @@ export default async function AirlinesHubPage({
 
       <KoreaSafetyChecklist locale={locale} />
 
-      <AdBanner locale={locale} slot="3001" />
+      <AdBanner locale={locale} />
 
       <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="overflow-x-auto rounded-2xl border border-slate-200">

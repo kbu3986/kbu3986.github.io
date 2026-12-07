@@ -55,7 +55,7 @@ export default async function AboutPage({
         {
           question: "리뉴얼된 영양성분표나 가격 변동 제보는 어떻게 하나요?",
           answer:
-            "editorial@puregram-index.org 로 제품명과 영양성분표 사진을 보내주시면 검증 후 스냅샷 데이터베이스에 반영합니다.",
+            "공식 GitHub 이슈 트래커(github.com/kbu3986/kbu3986.github.io/issues)에 제품명과 변경된 영양성분표 정보를 남겨주시면 검증 후 스냅샷 데이터베이스에 반영합니다.",
         },
       ]
     : [
@@ -67,7 +67,7 @@ export default async function AboutPage({
         {
           question: "How can I report a reformulated supplement label?",
           answer:
-            "Send the product name and updated Supplement Facts panel to editorial@puregram-index.org and our data team will update the catalog.",
+            "Open an issue at github.com/kbu3986/kbu3986.github.io/issues with the product name and updated Supplement Facts panel and we will verify and update the catalog.",
         },
       ];
 
@@ -172,7 +172,17 @@ export default async function AboutPage({
               </p>
               <p className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-800">
                 <Mail className="h-4 w-4 text-emerald-600" />
-                <span>데이터 제보 및 운영 문의: editorial@puregram-index.org</span>
+                <span>
+                  데이터 제보 및 운영 문의:{" "}
+                  <a
+                    href="https://github.com/kbu3986/kbu3986.github.io/issues"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-emerald-700 underline"
+                  >
+                    github.com/kbu3986/kbu3986.github.io/issues
+                  </a>
+                </span>
               </p>
             </section>
           </>
@@ -235,7 +245,17 @@ export default async function AboutPage({
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <span className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-800">
                   <Mail className="h-4 w-4 text-emerald-600" />
-                  <span>Contact & Label Corrections: editorial@puregram-index.org</span>
+                  <span>
+                    Label Corrections:{" "}
+                    <a
+                      href="https://github.com/kbu3986/kbu3986.github.io/issues"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-700 underline"
+                    >
+                      github.com/kbu3986/kbu3986.github.io/issues
+                    </a>
+                  </span>
                 </span>
                 <Link
                   href={`/${locale}/calculator`}

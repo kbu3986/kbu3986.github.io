@@ -13,6 +13,7 @@ import {
 import WorthMoveCalculator from "@/components/WorthMoveCalculator";
 import AffiliateCards from "@/components/AffiliateCards";
 import JsonLd from "@/components/JsonLd";
+import { KR_STATUTORY_RATES_2026 } from "@/lib/calculator";
 import {
   COMMUTE_MINUTES_LIST,
   EN_SALARY_BRACKETS,
@@ -83,7 +84,7 @@ export default async function LocaleHomePage({
       ? [
           {
             q: "내 진짜 시급(실질 시급)은 어떻게 계산하나요?",
-            a: "2026년 4대보험(국민연금 4.75%, 건강보험 3.545%, 장기요양보험, 고용보험)과 근로소득세·지방소득세를 뺀 세후 연봉에서 연간 교통·주유비를 차감하고 복지포인트를 더한 '실질 가처분 연소득'을, 연간 기본 근로시간(2,000시간) + 왕복 출퇴근 시간 + 무급 야근 시간의 합계로 나누어 산출합니다.",
+            a: `${KR_STATUTORY_RATES_2026.year}년 4대보험(국민연금 ${KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%, 건강보험 ${KR_STATUTORY_RATES_2026.healthInsuranceEmployeePct}%, 장기요양보험, 고용보험)과 근로소득세·지방소득세를 뺀 세후 연봉에서 연간 교통·주유비를 차감하고 복지포인트를 더한 '실질 가처분 연소득'을, 연간 기본 근로시간(2,000시간) + 왕복 출퇴근 시간 + 무급 야근 시간의 합계로 나누어 산출합니다.`,
           },
           {
             q: "풀재택에서 주 5일 출근(편도 1시간)으로 이직할 때 연봉을 얼마나 올려야 본전인가요?",
@@ -190,7 +191,7 @@ export default async function LocaleHomePage({
             <span className="flex items-center gap-1.5">
               <BadgeDollarSign className="h-4 w-4 text-emerald-400" />
               {locale === "ko"
-                ? "2026 국민연금(4.75%)·건보·소득세 자동 반영"
+                ? `${KR_STATUTORY_RATES_2026.year} 국민연금(${KR_STATUTORY_RATES_2026.nationalPensionEmployeePct}%)·건보·소득세 자동 반영`
                 : "US State + UK/CA/AU 2026 Progressive Taxes"}
             </span>
           </div>

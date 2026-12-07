@@ -90,8 +90,8 @@ export default async function CalculatorPage({
         </h1>
         <p className="mt-2 text-base text-slate-600">
           {isKo
-            ? "쿠팡·아이허브·아마존에서 할인 쿠폰이 적용된 실구매가를 입력해 보세요. 스쿱·캡슐 속 부형제 거품 금액과 진짜 유효성분 단가를 0.1초 만에 계산합니다."
-            : "Test any live sale or coupon price from Amazon, iHerb, or Costco to reveal exact Purity %, Filler Tax waste, and True Cost per Benchmark Unit."}
+            ? "쿠팡·아마존 등 온라인 마켓에서 할인 쿠폰이 적용된 실구매가를 입력해 보세요. 스쿱·캡슐 속 부형제 거품 금액과 진짜 유효성분 단가를 0.1초 만에 계산합니다."
+            : "Test any live sale or coupon price from Amazon or Costco to reveal exact Purity %, Filler Tax waste, and True Cost per Benchmark Unit."}
         </p>
       </div>
 
@@ -101,7 +101,7 @@ export default async function CalculatorPage({
 
       <AffiliateDisclosureBanner locale={locale} />
 
-      <AdBanner locale={locale} slot="calculator-mid" />
+      <AdBanner locale={locale} />
 
       <section className="space-y-4">
         <h2 className="text-xl font-extrabold text-slate-900">
