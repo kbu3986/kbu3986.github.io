@@ -111,6 +111,80 @@ function Copy-TreeClean {
     }
 }
 
+function Get-RelativeStaticFiles {
+    param([string]$BaseDir)
+    if (-not (Test-Path $BaseDir)) { return @() }
+    $baseResolved = (Resolve-Path $BaseDir).Path.TrimEnd('\', '/')
+    $files = @(Get-ChildItem -Path $baseResolved -Recurse -File -Force | Where-Object {
+        $_.Name -ne ".static-manifest.json"
+    })
+    $relPaths = @(foreach ($f in $files) {
+        $f.FullName.Substring($baseResolved.Length + 1).Replace('\', '/')
+    })
+    return @($relPaths | Sort-Object)
+}
+
+function Sync-NextStaticBounded {
+    param(
+        [string]$OutDir,
+        [string]$TargetSubDir,
+        [string]$SiteKey
+    )
+    $ManifestName = ".static-manifest.json"
+    $PrevStaticBackup = Join-Path $env:TEMP ("prev-static-$SiteKey-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+    try {
+        $ExistingStatic = Join-Path $TargetSubDir "_next\static"
+        $ExistingManifest = Join-Path $ExistingStatic $ManifestName
+        $RetainedCount = 0
+
+        if (Test-Path $ExistingStatic) {
+            if (Test-Path $ExistingManifest) {
+                $manifestObj = Get-Content -Path $ExistingManifest -Raw -Encoding UTF8 | ConvertFrom-Json
+                foreach ($rel in @($manifestObj.files)) {
+                    if (-not $rel -or $rel -match '(^[/\\]|\.\.)') { continue }
+                    $srcFile = Join-Path $ExistingStatic ($rel.Replace('/', '\'))
+                    if (Test-Path $srcFile -PathType Leaf) {
+                        $dstFile = Join-Path $PrevStaticBackup ($rel.Replace('/', '\'))
+                        $dstParent = Split-Path -Parent $dstFile
+                        if (-not (Test-Path $dstParent)) {
+                            New-Item -ItemType Directory -Force -Path $dstParent | Out-Null
+                        }
+                        Copy-Item -Path $srcFile -Destination $dstFile -Force
+                        $RetainedCount += 1
+                    }
+                }
+            } else {
+                # Bootstrap once from legacy main before manifest existed; next deploy bounds strictly to 1 prior gen
+                Copy-TreeClean -Source $ExistingStatic -Destination $PrevStaticBackup
+                $RetainedCount = (Get-RelativeStaticFiles -BaseDir $PrevStaticBackup).Count
+            }
+        }
+
+        if (Test-Path $TargetSubDir) {
+            Remove-Item -Recurse -Force $TargetSubDir
+        }
+        New-Item -ItemType Directory -Force -Path $TargetSubDir | Out-Null
+        if (Test-Path $PrevStaticBackup) {
+            Copy-TreeClean -Source $PrevStaticBackup -Destination (Join-Path $TargetSubDir "_next\static")
+        }
+        Copy-TreeClean -Source $OutDir -Destination $TargetSubDir -ExcludeDirs @(".git")
+
+        $CurrentStaticFiles = @(Get-RelativeStaticFiles -BaseDir (Join-Path $OutDir "_next\static"))
+        $ManifestObj = [ordered]@{
+            schemaVersion = 1
+            site          = $SiteKey
+            files         = $CurrentStaticFiles
+        }
+        $ManifestJson = ($ManifestObj | ConvertTo-Json -Depth 4) + "`n"
+        $TargetManifestPath = Join-Path $TargetSubDir "_next\static\$ManifestName"
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $TargetManifestPath) | Out-Null
+        [System.IO.File]::WriteAllText($TargetManifestPath, $ManifestJson, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "  Static retention ($SiteKey): kept $RetainedCount prior-gen file(s), recorded $($CurrentStaticFiles.Count) current-gen file(s)." -ForegroundColor DarkGray
+    } finally {
+        Remove-Item -Recurse -Force $PrevStaticBackup -ErrorAction SilentlyContinue
+    }
+}
+
 function Optimize-SubAppExport {
     param(
         [string]$SitePath,
@@ -332,24 +406,7 @@ try {
             if ($s.IsNext) {
                 Optimize-SubAppExport -SitePath $s.Dir -SubPath $s.SubPath -EnvMap $MergedEnv
                 $TargetSubDir = Join-Path $DistDir $s.SubPath
-                $PrevStaticBackup = Join-Path $env:TEMP ("prev-static-$($s.Key)-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
-                try {
-                    # Retain previous _next/static chunks for zero-downtime CDN swap
-                    $ExistingStatic = Join-Path $TargetSubDir "_next\static"
-                    if (Test-Path $ExistingStatic) {
-                        Copy-TreeClean -Source $ExistingStatic -Destination $PrevStaticBackup
-                    }
-                    if (Test-Path $TargetSubDir) {
-                        Remove-Item -Recurse -Force $TargetSubDir
-                    }
-                    New-Item -ItemType Directory -Force -Path $TargetSubDir | Out-Null
-                    if (Test-Path $PrevStaticBackup) {
-                        Copy-TreeClean -Source $PrevStaticBackup -Destination (Join-Path $TargetSubDir "_next\static")
-                    }
-                    Copy-TreeClean -Source $OutDir -Destination $TargetSubDir -ExcludeDirs @(".git")
-                } finally {
-                    Remove-Item -Recurse -Force $PrevStaticBackup -ErrorAction SilentlyContinue
-                }
+                Sync-NextStaticBounded -OutDir $OutDir -TargetSubDir $TargetSubDir -SiteKey $s.Key
             } else {
                 # Overlay root hub files while preserving all sub-app folders and existing ads.txt if env was not set
                 $ExistingRootAds = Join-Path $DistDir "ads.txt"
@@ -422,26 +479,56 @@ try {
 
     # 5. Wait for GitHub Pages build & verify live HTTP 200 across all endpoints
     Write-Host "[5/5] Waiting for GitHub Pages build ($($PushedSha.Substring(0,7))) & verifying live URLs..." -ForegroundColor Yellow
-    $maxAttempts = 40
+    $maxAttempts = 60
     $builtConfirmed = $false
+    $buildFailedReason = ""
     $oldEap = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
         for ($i = 1; $i -le $maxAttempts; $i++) {
             $latestJson = gh api "repos/$Owner/$RepoName/pages/builds/latest" 2>$null
             if ($LASTEXITCODE -eq 0 -and $latestJson) {
-                $buildObj = $latestJson | ConvertFrom-Json
-                if ($buildObj.commit -eq $PushedSha -and $buildObj.status -eq "built") {
-                    $builtConfirmed = $true
-                    Write-Host "  GitHub Pages built commit $($PushedSha.Substring(0,7))!" -ForegroundColor Green
-                    break
-                }
+                try {
+                    $buildObj = $latestJson | ConvertFrom-Json
+                    if ($buildObj.commit -eq $PushedSha -and $buildObj.status -eq "built") {
+                        $builtConfirmed = $true
+                        Write-Host "  GitHub Pages built commit $($PushedSha.Substring(0,7)) (via pages/builds API)!" -ForegroundColor Green
+                        break
+                    }
+                    if ($buildObj.commit -eq $PushedSha -and $buildObj.status -eq "errored") {
+                        $buildFailedReason = "pages/builds API reported status=errored"
+                        break
+                    }
+                } catch {}
             }
+
+            $runJson = gh run list -R "$Owner/$RepoName" -w "pages-build-deployment" -L 1 --json headSha,status,conclusion 2>$null
+            if ($LASTEXITCODE -eq 0 -and $runJson) {
+                try {
+                    $runs = @($runJson | ConvertFrom-Json)
+                    $matchedRun = $runs | Where-Object { $_.headSha -eq $PushedSha } | Select-Object -First 1
+                    if ($matchedRun) {
+                        if ($matchedRun.status -eq "completed" -and $matchedRun.conclusion -eq "success") {
+                            $builtConfirmed = $true
+                            Write-Host "  GitHub Pages built commit $($PushedSha.Substring(0,7)) (via pages-build-deployment workflow)!" -ForegroundColor Green
+                            break
+                        }
+                        if ($matchedRun.status -eq "completed" -and $matchedRun.conclusion -ne "success") {
+                            $buildFailedReason = "pages-build-deployment completed with conclusion=$($matchedRun.conclusion)"
+                            break
+                        }
+                    }
+                } catch {}
+            }
+
             Write-Host "  [$i/$maxAttempts] Waiting for Pages build..." -ForegroundColor DarkGray
             Start-Sleep -Seconds 3
         }
     } finally {
         $ErrorActionPreference = $oldEap
+    }
+    if ($buildFailedReason) {
+        throw "GitHub Pages build failed for $($PushedSha.Substring(0,7)): $buildFailedReason"
     }
 
     $VerifyUrls = @(

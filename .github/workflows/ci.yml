@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [source]
+  pull_request:
+    branches: [source]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Test, Lint, Build & Audit
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_ADSENSE_ID: ca-pub-8587506565277191
+      NEXT_PUBLIC_AMAZON_TAG: kbu3986-20
+      NEXT_PUBLIC_COUPANG_PARTNERS_ID: AF2200875
+      NEXT_PUBLIC_COUPANG_SUBID: ssalmeok-kr
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: |
+            site1-wattcheck/package-lock.json
+            site2-worthmove/package-lock.json
+            site3-puregram/package-lock.json
+
+      - name: Install dependencies (3 Next.js apps)
+        run: |
+          npm --prefix site1-wattcheck ci
+          npm --prefix site2-worthmove ci
+          npm --prefix site3-puregram ci
+
+      - name: Run unit & policy audit tests
+        run: npm test
+
+      - name: Lint all Next.js apps
+        run: |
+          npm run lint:wattcheck
+          npm run lint:worthmove
+          npm run lint:puregram
+
+      - name: Build all 4 sites (static export)
+        run: |
+          npm run build:hub
+          STATIC_EXPORT=true NEXT_PUBLIC_BASE_PATH=/wattcheck-global NEXT_PUBLIC_SITE_URL=https://kbu3986.github.io/wattcheck-global NEXT_PUBLIC_BASE_URL=https://kbu3986.github.io/wattcheck-global SITE_URL=https://kbu3986.github.io/wattcheck-global npm run build:wattcheck
+          STATIC_EXPORT=true NEXT_PUBLIC_BASE_PATH=/worthmove-global NEXT_PUBLIC_SITE_URL=https://kbu3986.github.io/worthmove-global NEXT_PUBLIC_BASE_URL=https://kbu3986.github.io/worthmove-global SITE_URL=https://kbu3986.github.io/worthmove-global npm run build:worthmove
+          STATIC_EXPORT=true NEXT_PUBLIC_BASE_PATH=/puregram-global NEXT_PUBLIC_SITE_URL=https://kbu3986.github.io/puregram-global NEXT_PUBLIC_BASE_URL=https://kbu3986.github.io/puregram-global SITE_URL=https://kbu3986.github.io/puregram-global npm run build:puregram
+
+      - name: Assemble dist/ and run audit-dist
+        run: |
+          rm -rf dist
+          mkdir -p dist/wattcheck-global dist/worthmove-global dist/puregram-global
+          cp -R site0-hub/out/. dist/
+          cp -R site1-wattcheck/out/. dist/wattcheck-global/
+          cp -R site2-worthmove/out/. dist/worthmove-global/
+          cp -R site3-puregram/out/. dist/puregram-global/
+          node scripts/audit-dist.mjs dist

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3101",
-    "prebuild": "node scripts/generate-ads-txt.mjs",
+    "prebuild": "node ../scripts/generate-ads-txt.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire, registerHooks } from "node:module";
@@ -667,4 +669,252 @@ test("Policy Audit: site0-hub uses HUB_SERVICES SSOT and deploy-unified.ps1 hard
   assert.match(deploySrc, /pin2pin-global/, "deploy-unified.ps1 must preserve pin2pin-global");
   assert.match(deploySrc, /sitemap-index\.xml/, "deploy-unified.ps1 must verify sitemap-index.xml");
   assert.match(deploySrc, /npm\s+test/, "deploy-unified.ps1 preflight must run npm test");
+  assert.match(deploySrc, /Sync-NextStaticBounded/, "deploy-unified.ps1 must bound _next/static retention");
+  assert.match(deploySrc, /\$maxAttempts\s*=\s*60/, "deploy-unified.ps1 must wait up to 60x3s for Pages build");
+  assert.match(deploySrc, /pages-build-deployment/, "deploy-unified.ps1 must include pages-build-deployment workflow fallback");
+});
+
+// ---------------------------------------------------------------------------
+// 5. P2 Modularity, Unified Prebuild Script, Static Retention & CI Contracts
+// ---------------------------------------------------------------------------
+test("WorthMove: query state serialization round-trips EN/KO/CUSTOM and all calculator modules stay < 1000 lines", async () => {
+  const qs = await import(
+    pathToFileURL(
+      path.join(
+        ROOT,
+        "site2-worthmove/src/components/worthmove/useWorthMoveQueryState.ts"
+      )
+    ).href
+  );
+
+  // EN cross-state (US-CA -> US-TX) round-trip
+  const enUrl = qs.buildWorthMoveShareUrl("https://kbu3986.github.io", "/worthmove-global/en", {
+    locale: "en",
+    currentJob: {
+      annualGross: 145000,
+      oneWayCommuteMinutes: 45,
+      wfhDaysPerWeek: 2,
+      monthlyCommuteCost: 280,
+      weeklyOvertimeHours: 5,
+      annualPerks: 6000,
+    },
+    offerJob: {
+      annualGross: 152000,
+      oneWayCommuteMinutes: 20,
+      wfhDaysPerWeek: 3,
+      monthlyCommuteCost: 140,
+      weeklyOvertimeHours: 1,
+      annualPerks: 7500,
+    },
+    taxPreset: "US-CA",
+    offerTaxPreset: "US-TX",
+    customTaxPct: 27,
+  });
+  const parsedEn = qs.parseInitialFromSearch(
+    new URL(enUrl).search,
+    qs.DEFAULT_CURRENT_EN,
+    qs.DEFAULT_OFFER_EN,
+    "US-AVG"
+  );
+  assert.equal(parsedEn.taxPreset, "US-CA");
+  assert.equal(parsedEn.offerTaxPreset, "US-TX");
+  assert.equal(parsedEn.current.annualGross, 145000);
+  assert.equal(parsedEn.offer.annualGross, 152000);
+  assert.equal(parsedEn.offer.wfhDaysPerWeek, 3);
+
+  // EN CUSTOM tax round-trip
+  const customUrl = qs.buildWorthMoveShareUrl("https://kbu3986.github.io", "/worthmove-global/en", {
+    locale: "en",
+    currentJob: qs.DEFAULT_CURRENT_EN,
+    offerJob: qs.DEFAULT_OFFER_EN,
+    taxPreset: "CUSTOM",
+    offerTaxPreset: "CUSTOM",
+    customTaxPct: 31.5,
+  });
+  const parsedCustom = qs.parseInitialFromSearch(
+    new URL(customUrl).search,
+    qs.DEFAULT_CURRENT_EN,
+    qs.DEFAULT_OFFER_EN,
+    "US-AVG"
+  );
+  assert.equal(parsedCustom.taxPreset, "CUSTOM");
+  assert.equal(parsedCustom.offerTaxPreset, "CUSTOM");
+  assert.equal(parsedCustom.customTaxPct, 31.5);
+
+  // KO non-taxable meal allowance round-trip
+  const koUrl = qs.buildWorthMoveShareUrl("https://kbu3986.github.io", "/worthmove-global/ko", {
+    locale: "ko",
+    currentJob: { ...qs.DEFAULT_CURRENT_KO, monthlyNonTaxableManwon: 20 },
+    offerJob: { ...qs.DEFAULT_OFFER_KO, annualGross: 7800, monthlyNonTaxableManwon: 30 },
+    taxPreset: "US-AVG",
+    offerTaxPreset: "US-AVG",
+    customTaxPct: 27,
+  });
+  const parsedKo = qs.parseInitialFromSearch(
+    new URL(koUrl).search,
+    qs.DEFAULT_CURRENT_KO,
+    qs.DEFAULT_OFFER_KO,
+    "US-AVG"
+  );
+  assert.equal(parsedKo.offer.annualGross, 7800);
+  assert.equal(parsedKo.current.monthlyNonTaxableManwon, 20);
+  assert.equal(parsedKo.offer.monthlyNonTaxableManwon, 30);
+
+  // Invalid tax preset in URL falls back safely
+  const parsedBad = qs.parseInitialFromSearch(
+    "?cs=100000&ns=120000&tx=INVALID&otx=NOPE",
+    qs.DEFAULT_CURRENT_EN,
+    qs.DEFAULT_OFFER_EN,
+    "US-NY"
+  );
+  assert.equal(parsedBad.taxPreset, "US-NY");
+  assert.equal(parsedBad.offerTaxPreset, "US-NY");
+
+  // Every WorthMoveCalculator module must stay well under 1,000 lines
+  const calcFiles = [
+    path.join(ROOT, "site2-worthmove/src/components/WorthMoveCalculator.tsx"),
+    ...walkFiles(
+      path.join(ROOT, "site2-worthmove/src/components/worthmove"),
+      (f) => /\.(ts|tsx)$/.test(f)
+    ),
+  ];
+  assert.ok(calcFiles.length >= 7, "Expected WorthMoveCalculator + 6 decomposed modules");
+  for (const file of calcFiles) {
+    const lineCount = fs.readFileSync(file, "utf8").split(/\r?\n/).length;
+    assert.ok(
+      lineCount < 1000,
+      `${path.relative(ROOT, file)} has ${lineCount} lines (expected < 1000)`
+    );
+  }
+});
+
+test("Ops: unified scripts/generate-ads-txt.mjs replaces 3 app copies and works standalone", async () => {
+  const unifiedPath = path.join(ROOT, "scripts/generate-ads-txt.mjs");
+  assert.equal(fs.existsSync(unifiedPath), true, "Root scripts/generate-ads-txt.mjs must exist");
+
+  for (const app of ["site1-wattcheck", "site2-worthmove", "site3-puregram"]) {
+    assert.equal(
+      fs.existsSync(path.join(ROOT, app, "scripts/generate-ads-txt.mjs")),
+      false,
+      `${app}/scripts/generate-ads-txt.mjs duplicate must be removed`
+    );
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(ROOT, app, "package.json"), "utf8")
+    );
+    assert.equal(
+      pkg.scripts.prebuild,
+      "node ../scripts/generate-ads-txt.mjs",
+      `${app}/package.json prebuild must call unified root script`
+    );
+  }
+
+  const adsGen = await import(pathToFileURL(unifiedPath).href);
+  assert.equal(adsGen.extractPubId("ca-pub-8587506565277191"), "pub-8587506565277191");
+  assert.equal(
+    adsGen.extractPubId('<meta name="google-adsense-account" content="ca-pub-8587506565277191" />'),
+    "pub-8587506565277191"
+  );
+  assert.equal(adsGen.extractPubId("8587506565277191"), "pub-8587506565277191");
+  assert.equal(adsGen.extractPubId("pub-12345"), "");
+
+  // Isolated execution check
+  const tmpApp = fs.mkdtempSync(path.join(os.tmpdir(), "ads-txt-test-"));
+  try {
+    execFileSync(process.execPath, [unifiedPath], {
+      cwd: tmpApp,
+      env: { ...process.env, NEXT_PUBLIC_ADSENSE_ID: "ca-pub-8587506565277191" },
+      stdio: "pipe",
+    });
+    const written = fs.readFileSync(path.join(tmpApp, "public/ads.txt"), "utf8");
+    assert.equal(written, "google.com, pub-8587506565277191, DIRECT, f08c47fec0942fa0\n");
+  } finally {
+    fs.rmSync(tmpApp, { recursive: true, force: true });
+  }
+});
+
+test("Ops: Sync-NextStaticBounded keeps strictly 1 previous generation and purges 2+ gen chunks", (t) => {
+  if (process.platform !== "win32") {
+    t.skip("PowerShell 5.1 retention simulation runs on Windows");
+    return;
+  }
+
+  const deploySrc = fs.readFileSync(path.join(ROOT, "scripts/deploy-unified.ps1"), "utf8");
+  const fnMatch = deploySrc.match(
+    /function Copy-TreeClean \{[\s\S]*?\r?\n\}\r?\n\r?\nfunction Get-RelativeStaticFiles \{[\s\S]*?\r?\n\}\r?\n\r?\nfunction Sync-NextStaticBounded \{[\s\S]*?\r?\n\}/
+  );
+  assert.ok(fnMatch, "Could not extract Sync-NextStaticBounded helpers from deploy-unified.ps1");
+
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "static-retention-test-"));
+  try {
+    const psScript = `
+$ErrorActionPreference = "Stop"
+${fnMatch[0]}
+
+$root = "${tmpRoot.replace(/\\/g, "\\\\")}"
+$target = Join-Path $root "dist-sub"
+
+function Make-Out($name, $chunkName) {
+    $out = Join-Path $root $name
+    $chunkDir = Join-Path $out "_next\\static\\chunks"
+    New-Item -ItemType Directory -Force -Path $chunkDir | Out-Null
+    Set-Content -Path (Join-Path $out "index.html") -Value $name -Encoding UTF8
+    Set-Content -Path (Join-Path $chunkDir $chunkName) -Value $chunkName -Encoding UTF8
+    return $out
+}
+
+$out1 = Make-Out "out1" "gen1.js"
+Sync-NextStaticBounded -OutDir $out1 -TargetSubDir $target -SiteKey "testsite"
+$after1 = @(Get-RelativeStaticFiles -BaseDir (Join-Path $target "_next\\static"))
+
+$out2 = Make-Out "out2" "gen2.js"
+Sync-NextStaticBounded -OutDir $out2 -TargetSubDir $target -SiteKey "testsite"
+$after2 = @(Get-RelativeStaticFiles -BaseDir (Join-Path $target "_next\\static"))
+
+$out3 = Make-Out "out3" "gen3.js"
+Sync-NextStaticBounded -OutDir $out3 -TargetSubDir $target -SiteKey "testsite"
+$after3 = @(Get-RelativeStaticFiles -BaseDir (Join-Path $target "_next\\static"))
+
+$manifest3 = Get-Content -Path (Join-Path $target "_next\\static\\.static-manifest.json") -Raw | ConvertFrom-Json
+[ordered]@{
+    after1 = @($after1)
+    after2 = @($after2)
+    after3 = @($after3)
+    manifestFiles = @($manifest3.files)
+} | ConvertTo-Json -Depth 4
+`;
+    const psPath = path.join(tmpRoot, "run.ps1");
+    fs.writeFileSync(psPath, psScript, "utf8");
+    const stdout = execFileSync(
+      "powershell",
+      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", psPath],
+      { encoding: "utf8" }
+    );
+    const jsonStart = stdout.indexOf("{");
+    const parsed = JSON.parse(stdout.slice(jsonStart));
+    assert.deepEqual(parsed.after1, ["chunks/gen1.js"]);
+    assert.deepEqual(parsed.after2, ["chunks/gen1.js", "chunks/gen2.js"]);
+    assert.deepEqual(parsed.after3, ["chunks/gen2.js", "chunks/gen3.js"]);
+    assert.deepEqual(parsed.manifestFiles, ["chunks/gen3.js"]);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test("CI: .github/workflows/ci.yml enforces tests, 3-app ci+lint, 4-app build, and audit-dist on source", () => {
+  const ciPath = path.join(ROOT, ".github/workflows/ci.yml");
+  assert.equal(fs.existsSync(ciPath), true, ".github/workflows/ci.yml must exist");
+  const yml = fs.readFileSync(ciPath, "utf8");
+  assert.match(yml, /branches:\s*\[source\]/);
+  assert.match(yml, /npm test/);
+  assert.match(yml, /site1-wattcheck\s+ci/);
+  assert.match(yml, /site2-worthmove\s+ci/);
+  assert.match(yml, /site3-puregram\s+ci/);
+  assert.match(yml, /lint:wattcheck/);
+  assert.match(yml, /lint:worthmove/);
+  assert.match(yml, /lint:puregram/);
+  assert.match(yml, /build:hub/);
+  assert.match(yml, /build:wattcheck/);
+  assert.match(yml, /build:worthmove/);
+  assert.match(yml, /build:puregram/);
+  assert.match(yml, /audit-dist\.mjs/);
 });
