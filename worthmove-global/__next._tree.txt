@@ -1,3 +1,3 @@
 :HL["/worthmove-global/_next/static/chunks/2u6ubxjp8auh4.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"UJn1arLqsRw9yiBnYCAl5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"SfQ_r6tn429x6Uohz1LWM","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

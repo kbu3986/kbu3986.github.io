@@ -1,0 +1,21 @@
+{
+    "schemaVersion":  1,
+    "site":  "worthmove",
+    "files":  [
+                  "chunks/02qg8evn5pahi.js",
+                  "chunks/0cz1d0mv5g_q7.js",
+                  "chunks/1wnov70f88xjy.js",
+                  "chunks/1-y9f7hg5vivh.js",
+                  "chunks/2j75a9llas2q5.js",
+                  "chunks/2u6ubxjp8auh4.css",
+                  "chunks/310vm2bl3xxpt.js",
+                  "chunks/39_j1bdzreq0m.js",
+                  "chunks/3qfy96eoyh-ek.js",
+                  "chunks/3zt_16xndew4w.js",
+                  "chunks/turbopack-37ujoz15gvg-3.js",
+                  "media/favicon.117ezoe8m31dk.ico",
+                  "SfQ_r6tn429x6Uohz1LWM/_buildManifest.js",
+                  "SfQ_r6tn429x6Uohz1LWM/_clientMiddlewareManifest.js",
+                  "SfQ_r6tn429x6Uohz1LWM/_ssgManifest.js"
+              ]
+}
