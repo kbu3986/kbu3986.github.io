@@ -660,12 +660,12 @@ test("Policy Audit: site0-hub uses HUB_SERVICES SSOT and deploy-unified.ps1 hard
   );
   assert.match(hubSrc, /HUB_SERVICES/, "site0-hub/scripts/build.mjs must define HUB_SERVICES SSOT");
   assert.doesNotMatch(hubSrc, /4대\s*생활/, "site0-hub must not hardcode stale '4대' service count");
+  assert.match(hubSrc, /pin2pin-global/, "site0-hub must preserve pin2pin-global");
 
   const deploySrc = fs.readFileSync(
     path.join(ROOT, "scripts/deploy-unified.ps1"),
     "utf8"
   );
-  assert.match(deploySrc, /specmatrix-global/, "deploy-unified.ps1 must preserve specmatrix-global");
   assert.match(deploySrc, /pin2pin-global/, "deploy-unified.ps1 must preserve pin2pin-global");
   assert.match(deploySrc, /sitemap-index\.xml/, "deploy-unified.ps1 must verify sitemap-index.xml");
   assert.match(deploySrc, /npm\s+test/, "deploy-unified.ps1 preflight must run npm test");

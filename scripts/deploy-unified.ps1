@@ -418,7 +418,6 @@ try {
                     "wattcheck-global",
                     "worthmove-global",
                     "puregram-global",
-                    "specmatrix-global",
                     "pin2pin-global"
                 )
 

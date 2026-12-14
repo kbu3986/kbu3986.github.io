@@ -75,57 +75,6 @@ const naverToken = extractMetaContent(process.env.NEXT_PUBLIC_NAVER_VERIFICATION
  */
 const HUB_SERVICES = [
   {
-    id: "specmatrix",
-    navLabel: "SpecMatrix",
-    showInNav: true,
-    featuredBorder: true,
-    tagClass: "tag-blue",
-    enHref: "/specmatrix-global/en",
-    koHref: "/specmatrix-global/ko",
-    hasKo: true,
-    jsonLdName:
-      "SpecMatrix Global — Evidence-Anchored Product Spec Matrices (WattCheck · PureGram · CycleGear)",
-    jsonLdUrl: `${SITE_URL}/specmatrix-global/en`,
-    sitemaps: [
-      `${SITE_URL}/specmatrix-global/sitemap-core.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-wattcheck-en.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-wattcheck-ko.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-puregram-en.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-puregram-ko.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-cyclegear-en.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-cyclegear-ko.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-hometech-en.xml`,
-      `${SITE_URL}/specmatrix-global/sitemap-hometech-ko.xml`,
-    ],
-    robotsSitemap: `${SITE_URL}/specmatrix-global/sitemap-index.xml`,
-    en: {
-      tag: "NEW · Evidence-Anchored Lab · 200+ Pages",
-      title: "SpecMatrix Global (스펙매트릭스)",
-      description:
-        "Model-by-model verified specification matrices, 1:1 weighted VS simulators, and live calculators spanning 60 audited SKUs across power banks/GaN, endurance gels & road cycling gear.",
-      featuresHtml: [
-        '<a href="/specmatrix-global/en/wattcheck/matrix/airlines-30">30-Airline Battery Rules &amp; USB-PD Multi-Port Matrix (25 SKUs)</a>',
-        '<a href="/specmatrix-global/en/puregram/matrix/energy-gels">Endurance Energy Gels &amp; Creatine True Cost per Active Gram (20 SKUs)</a>',
-        '<a href="/specmatrix-global/en/cyclegear/matrix/power-meters">Road Cycling Power Meters, GPS &amp; Hookless Tire Safety Matrix (15 SKUs)</a>',
-      ],
-      primaryCta: "Open SpecMatrix (EN) →",
-      secondaryCta: "한국어",
-    },
-    ko: {
-      tag: "NEW · 실제품 스펙 검증 매트릭스 · 200+ 페이지",
-      title: "스펙매트릭스 (SpecMatrix Global)",
-      description:
-        "공식 스펙시트·영양성분표·항공사 규정 원문에 고정된 60개 실제품 정밀 프로파일, 1:1 가중치 VS 시뮬레이터 및 버티컬 전용 인터랙티브 계산기를 제공합니다.",
-      featuresHtml: [
-        '<a href="/specmatrix-global/ko/wattcheck/matrix/airlines-30">최신 GaN·보조배터리 25종 × 30개 항공사 국토부 2026 기내반입 매트릭스</a>',
-        '<a href="/specmatrix-global/ko/puregram/matrix/energy-gels">지구력 에너지젤·전해질·크레아틴 20종 순수 유효성분 실단가 계산기</a>',
-        '<a href="/specmatrix-global/ko/cyclegear/matrix/power-meters">로드사이클 파워미터·GPS·후크리스 타이어 15종 호환성·안전 매트릭스</a>',
-      ],
-      primaryCta: "스펙매트릭스 열기 (한국어) →",
-      secondaryCta: "EN",
-    },
-  },
-  {
     id: "pin2pin",
     navLabel: "Pin2Pin",
     showInNav: false,
@@ -666,10 +615,10 @@ function buildHomeEn() {
   ${renderHeader("en")}
   <main class="container">
     <section class="hero">
-      <span class="eyebrow">1,290+ Bilingual Engineering Guides, Spec Matrices &amp; IC Cross-Ref Tools</span>
-      <h1>Transparent Math for Travel Safety, Career Decisions, Gear &amp; Daily Nutrition</h1>
+      <span class="eyebrow">1,050+ Bilingual Engineering Calculators &amp; IC Cross-Ref Tools</span>
+      <h1>Transparent Math for Travel Safety, Career Decisions, Nutrition &amp; Electronics</h1>
       <p>
-        Zero paywalls, zero sign-ups, and zero guesswork. Explore ${SERVICE_COUNT_EN} specialized calculation &amp; evidence-anchored comparison engines audited against 2026 regulatory rules, tax brackets, manufacturer spec sheets, and verified nutrition labels.
+        Zero paywalls, zero sign-ups, and zero guesswork. Explore ${SERVICE_COUNT_EN} specialized calculation &amp; cross-reference engines audited against 2026 regulatory rules, tax brackets, official datasheets, and verified nutrition labels.
       </p>
     </section>
 
@@ -711,10 +660,10 @@ function buildHomeKo() {
   ${renderHeader("ko")}
   <main class="container">
     <section class="hero">
-      <span class="eyebrow">1,290+ 한·영 정밀 계산기 · 실제품 스펙 매트릭스 · 반도체 대체 DB 수록</span>
-      <h1>출국 준비, 연봉·이직, 영양제, 로드사이클 기어까지 숫자로 정확하게 검증하세요</h1>
+      <span class="eyebrow">1,050+ 한·영 정밀 계산기 · 가성비 인덱스 · 반도체 대체 DB 수록</span>
+      <h1>출국 준비, 연봉·이직, 영양제, 반도체 핀아웃까지 숫자로 정확하게 검증하세요</h1>
       <p>
-        회원가입 없이 브라우저에서 즉시 작동하는 ${SERVICE_COUNT}대 생활·장비 엔지니어링 계산기 및 실데이터 비교 매트릭스 컬렉션입니다. 2026년 최신 항공 안전 규정, 세법·4대보험 요율, 공식 스펙시트와 영양성분표를 반영했습니다.
+        회원가입 없이 브라우저에서 즉시 작동하는 ${SERVICE_COUNT}대 생활·엔지니어링 계산기 및 데이터 인덱스 컬렉션입니다. 2026년 최신 항공 안전 규정, 세법·4대보험 요율, 공식 데이터시트와 영양성분표를 반영했습니다.
       </p>
     </section>
 
